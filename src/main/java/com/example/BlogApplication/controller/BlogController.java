@@ -1,0 +1,45 @@
+package com.example.BlogApplication.controller;
+
+import com.example.BlogApplication.dto.BlogRequest;
+import com.example.BlogApplication.entity.Blog;
+import com.example.BlogApplication.service.BlogService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/blogs")
+@RequiredArgsConstructor
+public class BlogController {
+    private final BlogService blogService;
+    @PostMapping
+    public ResponseEntity<Blog> createBlog(@Valid @RequestBody BlogRequest request){
+        Blog blog = blogService.createBlog(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(blog);
+    }
+    @GetMapping
+    public ResponseEntity<List<Blog>> getAllBlogs(){
+        List<Blog> blogs = blogService.getAllBlogs();
+        return ResponseEntity.ok(blogs);
+
+    }
+    @GetMapping("/{id}")
+    public ResponseEntity<Blog> getBlogById(@PathVariable Long id){
+        Blog blog = blogService.getBlogById(id);
+        return ResponseEntity.ok(blog);
+    }
+    @PutMapping("/{id}")
+    public ResponseEntity<Blog> updateBlog(@PathVariable Long id, @Valid @RequestBody BlogRequest request){
+        Blog blog = blogService.updateBlog(id,request);
+        return ResponseEntity.ok(blog);
+    }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteBlog(@PathVariable Long id){
+        blogService.deleteBlog(id);
+        return ResponseEntity.noContent().build();
+    }
+}
