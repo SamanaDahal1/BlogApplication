@@ -1,0 +1,38 @@
+package com.example.BlogApplication.entity;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name="blogs")
+@Getter
+@Setter
+public class Blog {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private Long id;
+    @NotBlank
+    @Size(max=150)
+    @Column(name="title")
+    private String title;
+    @Lob
+    @NotBlank
+    @Column(name="content")
+    private String content;
+    @NotBlank
+    @Size(max = 100)
+    @Column(name= "author")
+    private String author;
+    @Column(name = "createdAt")
+    private LocalDateTime createdAt;
+    @PrePersist
+    void setCreatedAtBeforeInsert() {
+        this.setCreatedAt(LocalDateTime.now());
+    }
+}
