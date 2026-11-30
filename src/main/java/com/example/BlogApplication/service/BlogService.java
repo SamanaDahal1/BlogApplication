@@ -25,8 +25,22 @@ public class BlogService {
         return blogRepository.findAll();
     }
 
-    public Blog getBlogById(Long id) throws Exception {
+    public Blog getBlogById(Long id)  {
         return blogRepository.findById(id).orElseThrow(() -> new RuntimeException("Blog not found: "+id));
     }
+    public Blog updateBlog(Long id ,BlogRequest blogRequest)  {
+        Blog blog = getBlogById(id);
+        blog.setTitle(blogRequest.getTitle());
+        blog.setAuthor(blogRequest.getAuthor());
+        blog.setContent(blogRequest.getContent());
+        return blogRepository.save(blog);
+
+    }
+    public void deleteBlog(Long id){
+        Blog blog=getBlogById(id);
+        blogRepository.delete(blog);
+    }
+
+
 
 }
