@@ -6,6 +6,7 @@ import com.example.BlogApplication.repository.BlogRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -23,4 +24,9 @@ public class BlogService {
     public List<Blog> getAllBlogs(){
         return blogRepository.findAll();
     }
+
+    public Blog getBlogById(Long id) throws Exception {
+        return blogRepository.findById(id).orElseThrow(() -> new RuntimeException("Blog not found: "+id));
+    }
+
 }
