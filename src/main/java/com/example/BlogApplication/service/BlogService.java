@@ -2,11 +2,11 @@ package com.example.BlogApplication.service;
 
 import com.example.BlogApplication.dto.BlogRequest;
 import com.example.BlogApplication.entity.Blog;
+import com.example.BlogApplication.exception.ResourceNotFoundException;
 import com.example.BlogApplication.repository.BlogRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -26,7 +26,7 @@ public class BlogService {
     }
 
     public Blog getBlogById(Long id)  {
-        return blogRepository.findById(id).orElseThrow(() -> new RuntimeException("Blog not found: "+id));
+        return blogRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Blog not found: "+id));
     }
     public Blog updateBlog(Long id ,BlogRequest blogRequest)  {
         Blog blog = getBlogById(id);
