@@ -35,4 +35,5 @@ public class Blog {
     void setCreatedAtBeforeInsert() {
         this.setCreatedAt(LocalDateTime.now());
     }
+    private boolean fav = false;
 }

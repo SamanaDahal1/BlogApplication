@@ -42,4 +42,19 @@ public class BlogController {
         blogService.deleteBlog(id);
         return ResponseEntity.noContent().build();
     }
+    @PutMapping("/{id}/favourite")
+    public ResponseEntity<Blog> markFavBlogs(@PathVariable Long id){
+        Blog blog1 =blogService.markFavBlogs(id);
+        return ResponseEntity.ok(blog1);
+    }
+    @GetMapping("/favourites")
+    public ResponseEntity<List<Blog>> getFavBlogs(){
+        List<Blog> blogs= blogService.getFavBlogs();
+        return ResponseEntity.ok(blogs);
+    }
+    @PutMapping("/{id}/unfavourite")
+    public ResponseEntity<Blog> removeFromFav(@PathVariable Long id){
+        Blog blog = blogService.removeFromFav(id);
+        return ResponseEntity.ok(blog);
+    }
 }

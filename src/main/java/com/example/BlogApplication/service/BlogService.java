@@ -40,6 +40,19 @@ public class BlogService {
         Blog blog=getBlogById(id);
         blogRepository.delete(blog);
     }
+    public Blog markFavBlogs (Long id){
+        Blog blog1 = getBlogById(id);
+        blog1.setFav(true);
+        return blogRepository.save(blog1);
+    }
+    public List<Blog> getFavBlogs(){
+        return blogRepository.findByFavTrue();
+    }
+    public Blog removeFromFav(Long id){
+        Blog blog=getBlogById(id);
+        blog.setFav(false);
+        return blogRepository.save(blog);
+    }
 
 
 
