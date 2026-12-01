@@ -3,20 +3,29 @@ package com.example.BlogApplication.service;
 import com.example.BlogApplication.dto.BlogRequest;
 import com.example.BlogApplication.dto.BlogResponse;
 import com.example.BlogApplication.entity.Blog;
+import com.example.BlogApplication.entity.Category;
 import com.example.BlogApplication.exception.ResourceNotFoundException;
 import com.example.BlogApplication.repository.BlogRepository;
+import com.example.BlogApplication.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
+import org.hibernate.boot.archive.scan.spi.ClassDescriptor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class BlogService {
     private final BlogRepository blogRepository;
+    private final CategoryRepository categoryRepository;
 
     private Blog findById(Long id){
        return blogRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Blog not found: " + id));
+    }
+    private Category getCategoriesName (String name){
+        return categoryRepository.findByName(name).orElseThrow(()->new ResourceNotFoundException("Category not found: "+ name));
     }
 
     public BlogResponse createBlog(BlogRequest request){
@@ -24,6 +33,8 @@ public class BlogService {
         blog.setTitle(request.getTitle());
         blog.setAuthor(request.getAuthor());
         blog.setContent(request.getContent());
+        Category category = getCategoriesName(request.getCategory());
+        blog.setCategory(category);
         Blog blog1 = blogRepository.save(blog);
         return response(blog1);
     }
@@ -41,6 +52,8 @@ public class BlogService {
         blog.setTitle(blogRequest.getTitle());
         blog.setAuthor(blogRequest.getAuthor());
         blog.setContent(blogRequest.getContent());
+        Category category = getCategoriesName(blogRequest.getCategory());
+        blog.setCategory(category);
         Blog blog1 = blogRepository.save(blog);
         return response(blog1);
 
@@ -77,6 +90,7 @@ public class BlogService {
         blogResponse.setContent(blog.getContent());
         blogResponse.setCreatedAt(blog.getCreatedAt());
         blogResponse.setFav(blog.isFav());
+        blogResponse.setCategory(blog.getCategory().getName());
         return blogResponse;
     }
 

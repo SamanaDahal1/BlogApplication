@@ -35,4 +35,7 @@ public class Blog {
         this.setCreatedAt(LocalDateTime.now());
     }
     private boolean fav = false;
+    @ManyToOne
+    @JoinColumn(name = "category_id")
+    private Category category;
 }
