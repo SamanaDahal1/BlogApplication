@@ -9,54 +9,65 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class BlogService {
     private final BlogRepository blogRepository;
 
-    public Blog createBlog(BlogRequest request){
+    private Blog findById(Long id){
+       return blogRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Blog not found: " + id));
+    }
+
+    public BlogResponse createBlog(BlogRequest request){
         Blog blog = new Blog();
         blog.setTitle(request.getTitle());
         blog.setAuthor(request.getAuthor());
         blog.setContent(request.getContent());
-        return blogRepository.save(blog);
+        Blog blog1 = blogRepository.save(blog);
+        return response(blog1);
     }
-    public Page<Blog> getALlBlogsSort(Pageable pageable){
-        return blogRepository.findAll(pageable);
+    public Page<BlogResponse> getALlBlogsSort(Pageable pageable){
+        Page<Blog> blog = blogRepository.findAll(pageable);
+        return blog.map(this::response);
     }
 
-    public Blog getBlogById(Long id)  {
-        return blogRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Blog not found: "+id));
+    public BlogResponse getBlogById(Long id)  {
+        Blog blog = findById(id);
+        return  response(blog);
     }
-    public Blog updateBlog(Long id ,BlogRequest blogRequest)  {
-        Blog blog = getBlogById(id);
+    public BlogResponse updateBlog(Long id ,BlogRequest blogRequest)  {
+        Blog blog = findById(id);
         blog.setTitle(blogRequest.getTitle());
         blog.setAuthor(blogRequest.getAuthor());
         blog.setContent(blogRequest.getContent());
-        return blogRepository.save(blog);
+        Blog blog1 = blogRepository.save(blog);
+        return response(blog1);
 
     }
     public void deleteBlog(Long id){
-        Blog blog=getBlogById(id);
+        Blog blog = findById(id);
         blogRepository.delete(blog);
     }
-    public Blog markFavBlogs (Long id){
-        Blog blog1 = getBlogById(id);
-        blog1.setFav(true);
-        return blogRepository.save(blog1);
+    public BlogResponse markFavBlogs (Long id){
+        Blog blog = findById(id);
+        blog.setFav(true);
+        Blog blog1 = blogRepository.save(blog);
+        return response(blog1);
     }
-    public Blog removeFromFav(Long id){
-        Blog blog=getBlogById(id);
+    public BlogResponse removeFromFav(Long id){
+        Blog blog = findById(id);
         blog.setFav(false);
-        return blogRepository.save(blog);
+        Blog blog1 = blogRepository.save(blog);
+        return response(blog1);
     }
-    public Page<Blog> searchBlogs (String keyword,Pageable pageable){
-        return blogRepository.findByTitleContainingIgnoreCaseOrContentContainingIgnoreCaseOrAuthorContainingIgnoreCase(keyword,keyword,keyword,pageable);
+    public Page<BlogResponse> searchBlogs (String keyword,Pageable pageable){
+        Page<Blog> blog= blogRepository.findByTitleContainingIgnoreCaseOrContentContainingIgnoreCaseOrAuthorContainingIgnoreCase(keyword,keyword,keyword,pageable);
+        return blog.map(this::response) ;
     }
-    public Page<Blog> paginationGetFav (Pageable pageable){
-        return blogRepository.findByFavTrue(pageable);
+    public Page<BlogResponse> paginationGetFav (Pageable pageable){
+        Page<Blog> blog = blogRepository.findByFavTrue(pageable);
+        return blog.map(this::response);
     }
     public BlogResponse response (Blog blog){
         BlogResponse blogResponse = new BlogResponse();
@@ -68,7 +79,5 @@ public class BlogService {
         blogResponse.setFav(blog.isFav());
         return blogResponse;
     }
-
-
 
 }

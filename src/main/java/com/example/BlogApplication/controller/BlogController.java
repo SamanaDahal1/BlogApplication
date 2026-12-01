@@ -1,7 +1,7 @@
 package com.example.BlogApplication.controller;
 
 import com.example.BlogApplication.dto.BlogRequest;
-import com.example.BlogApplication.entity.Blog;
+import com.example.BlogApplication.dto.BlogResponse;
 import com.example.BlogApplication.service.BlogService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -20,12 +20,12 @@ import org.springframework.web.bind.annotation.*;
 public class BlogController {
     private final BlogService blogService;
     @PostMapping
-    public ResponseEntity<Blog> createBlog(@Valid @RequestBody BlogRequest request){
-        Blog blog = blogService.createBlog(request);
+    public ResponseEntity<BlogResponse> createBlog(@Valid @RequestBody BlogRequest request){
+        BlogResponse blog = blogService.createBlog(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(blog);
     }
     @GetMapping
-    public ResponseEntity<Page<Blog>> paginationList(@RequestParam (defaultValue = "0")int page, @RequestParam (defaultValue = "5") int size , @RequestParam(defaultValue = "createdAt") String sort, @RequestParam(defaultValue = "DESC") String direction){
+    public ResponseEntity<Page<BlogResponse>> paginationList(@RequestParam (defaultValue = "0")int page, @RequestParam (defaultValue = "5") int size , @RequestParam(defaultValue = "createdAt") String sort, @RequestParam(defaultValue = "DESC") String direction){
         if(!direction.equalsIgnoreCase("ASC")&&(!direction.equalsIgnoreCase("DESC"))){
             throw new IllegalArgumentException("Invalid sort direction");
         }
@@ -34,17 +34,17 @@ public class BlogController {
         }
         Sort sort1 = Sort.by(Sort.Direction.valueOf(direction.toUpperCase()),sort);
         Pageable pageable = PageRequest.of(page, size,sort1);
-        Page<Blog> blogs = blogService.getALlBlogsSort(pageable);
+        Page<BlogResponse> blogs = blogService.getALlBlogsSort(pageable);
         return ResponseEntity.ok(blogs);
     }
     @GetMapping("/{id}")
-    public ResponseEntity<Blog> getBlogById(@PathVariable Long id){
-        Blog blog = blogService.getBlogById(id);
+    public ResponseEntity<BlogResponse> getBlogById(@PathVariable Long id){
+        BlogResponse blog = blogService.getBlogById(id);
         return ResponseEntity.ok(blog);
     }
     @PutMapping("/{id}")
-    public ResponseEntity<Blog> updateBlog(@PathVariable Long id, @Valid @RequestBody BlogRequest request){
-        Blog blog = blogService.updateBlog(id,request);
+    public ResponseEntity<BlogResponse> updateBlog(@PathVariable Long id, @Valid @RequestBody BlogRequest request){
+        BlogResponse blog = blogService.updateBlog(id,request);
         return ResponseEntity.ok(blog);
     }
     @DeleteMapping("/{id}")
@@ -53,25 +53,25 @@ public class BlogController {
         return ResponseEntity.noContent().build();
     }
     @PutMapping("/{id}/favourite")
-    public ResponseEntity<Blog> markFavBlogs(@PathVariable Long id){
-        Blog blog1 =blogService.markFavBlogs(id);
+    public ResponseEntity<BlogResponse> markFavBlogs(@PathVariable Long id){
+        BlogResponse blog1 =blogService.markFavBlogs(id);
         return ResponseEntity.ok(blog1);
     }
     @GetMapping("/favourites")
-    public ResponseEntity<Page<Blog>> favPagination (@RequestParam (defaultValue = "0") int page,@RequestParam (defaultValue = "2") int size){
+    public ResponseEntity<Page<BlogResponse>> favPagination (@RequestParam (defaultValue = "0") int page,@RequestParam (defaultValue = "2") int size){
         Pageable pageable = PageRequest.of(page,size);
-        Page<Blog> blogs = blogService.paginationGetFav(pageable);
+        Page<BlogResponse> blogs = blogService.paginationGetFav(pageable);
         return ResponseEntity.ok(blogs);
     }
     @PutMapping("/{id}/unfavourite")
-    public ResponseEntity<Blog> removeFromFav(@PathVariable Long id){
-        Blog blog = blogService.removeFromFav(id);
+    public ResponseEntity<BlogResponse> removeFromFav(@PathVariable Long id){
+        BlogResponse blog = blogService.removeFromFav(id);
         return ResponseEntity.ok(blog);
     }
     @GetMapping("/search")
-    public ResponseEntity<Page<Blog>> searchBlogs(@RequestParam String keyword,@RequestParam (defaultValue = "0")int page, @RequestParam (defaultValue = "5") int size){
+    public ResponseEntity<Page<BlogResponse>> searchBlogs(@RequestParam String keyword,@RequestParam (defaultValue = "0")int page, @RequestParam (defaultValue = "5") int size){
         Pageable pageable = PageRequest.of(page,size);
-        Page<Blog> blogs = blogService.searchBlogs(keyword,pageable);
+        Page<BlogResponse> blogs = blogService.searchBlogs(keyword,pageable);
         return ResponseEntity.ok(blogs);
     }
 
