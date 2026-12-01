@@ -91,5 +91,9 @@ public class BlogService {
         blogResponse.setCategory(blog.getCategory().getName());
         return blogResponse;
     }
+    public Page<BlogResponse> getByCategory(String name,Pageable pageable){
+        Page<Blog> blog = blogRepository.findByCategoryName(name ,pageable);
+        return blog.map(this::response);
+    }
 
 }

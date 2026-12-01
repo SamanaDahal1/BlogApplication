@@ -74,5 +74,11 @@ public class BlogController {
         Page<BlogResponse> blogs = blogService.searchBlogs(keyword,pageable);
         return ResponseEntity.ok(blogs);
     }
+    @GetMapping("/category/{name}")
+    public ResponseEntity<Page<BlogResponse>> CategoryPagination (@RequestParam (defaultValue = "0") int page,@RequestParam(defaultValue = "2") int size,@PathVariable String name){
+        Pageable pageable = PageRequest.of(page,size);
+        Page<BlogResponse> blog = blogService.getByCategory(name,pageable);
+        return ResponseEntity.ok(blog);
+    }
 
 }
