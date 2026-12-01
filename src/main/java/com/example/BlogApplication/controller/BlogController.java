@@ -71,6 +71,9 @@ public class BlogController {
         if(!direction.equalsIgnoreCase("ASC")&&(!direction.equalsIgnoreCase("DESC"))){
             throw new IllegalArgumentException("Invalid sort direction");
         }
+        if(!sort.equalsIgnoreCase("author")&&(!sort.equalsIgnoreCase("title")&&(!sort.equalsIgnoreCase("createdAt")))){
+            throw  new IllegalArgumentException("Invalid sort entity");
+        }
         Sort sort1 = Sort.by(Sort.Direction.valueOf(direction),sort);
         Pageable pageable = PageRequest.of(page, size,sort1);
         Page<Blog> blogs = blogService.getALlBlogs(pageable);

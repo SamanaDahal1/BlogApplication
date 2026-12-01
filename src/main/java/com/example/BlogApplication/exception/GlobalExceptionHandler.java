@@ -25,7 +25,10 @@ public class GlobalExceptionHandler {
         for(FieldError error : list){
             errors.put(error.getField(),error.getDefaultMessage());
         }
-
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errors);
+    }
+    @ExceptionHandler(IllegalArgumentException.class)
+    ResponseEntity<String> invalidArg (IllegalArgumentException e){
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
     }
 }
