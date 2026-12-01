@@ -61,6 +61,9 @@ public class BlogService {
     public Page<Blog> getALlBlogs(Pageable pageable){
         return blogRepository.findAll(pageable);
     }
+    public Page<Blog> paginationFav (Pageable pageable){
+        return blogRepository.findByFavTrue(pageable);
+    }
 
 
 

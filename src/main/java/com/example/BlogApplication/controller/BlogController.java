@@ -79,4 +79,10 @@ public class BlogController {
         Page<Blog> blogs = blogService.getALlBlogs(pageable);
         return ResponseEntity.ok(blogs);
     }
+    @GetMapping("/favourites/paginated")
+    public ResponseEntity<Page<Blog>> favPagination (@RequestParam (defaultValue = "0") int page,@RequestParam (defaultValue = "2") int size){
+        Pageable pageable = PageRequest.of(page,size);
+        Page<Blog> blogs = blogService.paginationFav(pageable);
+        return ResponseEntity.ok(blogs);
+    }
 }
