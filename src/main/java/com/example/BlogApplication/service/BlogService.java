@@ -5,6 +5,8 @@ import com.example.BlogApplication.entity.Blog;
 import com.example.BlogApplication.exception.ResourceNotFoundException;
 import com.example.BlogApplication.repository.BlogRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import java.util.List;
 
@@ -55,6 +57,9 @@ public class BlogService {
     }
     public List<Blog> searchBlogs (String keyword){
         return blogRepository.findByTitleContainingIgnoreCaseOrContentContainingIgnoreCaseOrAuthorContainingIgnoreCase(keyword,keyword,keyword);
+    }
+    public Page<Blog> getALlBlogs(Pageable pageable){
+        return blogRepository.findAll(pageable);
     }
 
 
