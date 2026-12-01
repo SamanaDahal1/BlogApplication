@@ -68,6 +68,9 @@ public class BlogController {
     }
     @GetMapping("/paginated")
     public ResponseEntity<Page<Blog>> paginationList(@RequestParam int page, @RequestParam int size , @RequestParam String  sort ,@RequestParam String direction){
+        if(!direction.equalsIgnoreCase("ASC")&&(!direction.equalsIgnoreCase("DESC"))){
+            throw new IllegalArgumentException("Invalid sort direction");
+        }
         Sort sort1 = Sort.by(Sort.Direction.valueOf(direction),sort);
         Pageable pageable = PageRequest.of(page, size,sort1);
         Page<Blog> blogs = blogService.getALlBlogs(pageable);
