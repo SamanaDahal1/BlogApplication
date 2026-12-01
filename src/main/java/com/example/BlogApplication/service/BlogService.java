@@ -1,6 +1,7 @@
 package com.example.BlogApplication.service;
 
 import com.example.BlogApplication.dto.BlogRequest;
+import com.example.BlogApplication.dto.BlogResponse;
 import com.example.BlogApplication.entity.Blog;
 import com.example.BlogApplication.exception.ResourceNotFoundException;
 import com.example.BlogApplication.repository.BlogRepository;
@@ -56,6 +57,16 @@ public class BlogService {
     }
     public Page<Blog> paginationGetFav (Pageable pageable){
         return blogRepository.findByFavTrue(pageable);
+    }
+    public BlogResponse response (Blog blog){
+        BlogResponse blogResponse = new BlogResponse();
+        blogResponse.setId(blog.getId());
+        blogResponse.setTitle(blog.getTitle());
+        blogResponse.setAuthor(blog.getAuthor());
+        blogResponse.setContent(blog.getContent());
+        blogResponse.setCreatedAt(blog.getCreatedAt());
+        blogResponse.setFav(blog.isFav());
+        return blogResponse;
     }
 
 
