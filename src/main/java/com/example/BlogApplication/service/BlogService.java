@@ -54,7 +54,7 @@ public class BlogService {
         return blogRepository.save(blog);
     }
     public List<Blog> searchBlogs (String keyword){
-        return blogRepository.findByTitleContainingIgnoreCaseOrContentContainingIgnoreCase(keyword,keyword);
+        return blogRepository.findByTitleContainingIgnoreCaseOrContentContainingIgnoreCaseOrAuthorContainingIgnoreCase(keyword,keyword,keyword);
     }
 
 
