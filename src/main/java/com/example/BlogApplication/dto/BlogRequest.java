@@ -1,7 +1,5 @@
 package com.example.BlogApplication.dto;
 
-
-import com.example.BlogApplication.entity.Category;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
