@@ -22,9 +22,8 @@ public class BlogService {
         blog.setContent(request.getContent());
         return blogRepository.save(blog);
     }
-
-    public List<Blog> getAllBlogs(){
-        return blogRepository.findAll();
+    public Page<Blog> getALlBlogsSort(Pageable pageable){
+        return blogRepository.findAll(pageable);
     }
 
     public Blog getBlogById(Long id)  {
@@ -47,21 +46,15 @@ public class BlogService {
         blog1.setFav(true);
         return blogRepository.save(blog1);
     }
-    public List<Blog> getFavBlogs(){
-        return blogRepository.findByFavTrue();
-    }
     public Blog removeFromFav(Long id){
         Blog blog=getBlogById(id);
         blog.setFav(false);
         return blogRepository.save(blog);
     }
-    public List<Blog> searchBlogs (String keyword){
-        return blogRepository.findByTitleContainingIgnoreCaseOrContentContainingIgnoreCaseOrAuthorContainingIgnoreCase(keyword,keyword,keyword);
+    public Page<Blog> searchBlogs (String keyword,Pageable pageable){
+        return blogRepository.findByTitleContainingIgnoreCaseOrContentContainingIgnoreCaseOrAuthorContainingIgnoreCase(keyword,keyword,keyword,pageable);
     }
-    public Page<Blog> getALlBlogs(Pageable pageable){
-        return blogRepository.findAll(pageable);
-    }
-    public Page<Blog> paginationFav (Pageable pageable){
+    public Page<Blog> paginationGetFav (Pageable pageable){
         return blogRepository.findByFavTrue(pageable);
     }
 

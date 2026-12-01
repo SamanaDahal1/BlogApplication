@@ -13,7 +13,7 @@ Blog: which table should repository manage
 Long: its primary key
 */
 public interface BlogRepository extends JpaRepository <Blog,Long>{
-    List<Blog> findByFavTrue();
-    List<Blog> findByTitleContainingIgnoreCaseOrContentContainingIgnoreCaseOrAuthorContainingIgnoreCase(String titleKeyword,String contentKeyword,String authorKeyword);
+    Page<Blog> findByTitleContainingIgnoreCaseOrContentContainingIgnoreCaseOrAuthorContainingIgnoreCase(String titleKeyword,String contentKeyword,String authorKeyword,
+                                                                                                        Pageable pageable);
     Page<Blog> findByFavTrue(Pageable pageable);
 }
