@@ -3,6 +3,7 @@ package com.example.BlogApplication.service;
 import com.example.BlogApplication.dto.CategoryRequest;
 import com.example.BlogApplication.dto.CategoryResponse;
 import com.example.BlogApplication.entity.Category;
+import com.example.BlogApplication.exception.ResourceNotFoundException;
 import com.example.BlogApplication.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -13,6 +14,9 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class CategoryService {
     private final CategoryRepository categoryRepository;
+    private Category getById(Long id){
+       return categoryRepository.findById(id).orElseThrow(()->new ResourceNotFoundException("Category not Found"+id));
+    }
     public CategoryResponse createCategory(CategoryRequest request){
         Category category = new Category();
         category.setName(request.getName());
@@ -22,6 +26,16 @@ public class CategoryService {
     public Page<CategoryResponse> getAllCategories(Pageable pageable){
         Page<Category> cat = categoryRepository.findAll(pageable);
         return cat.map(this::response);
+    }
+    public CategoryResponse updateCategory(Long id,CategoryRequest request){
+        Category category = getById(id);
+        category.setName(request.getName());
+        Category category1 = categoryRepository.save(category);
+        return response(category1);
+    }
+    public void deleteCategory (Long id){
+        Category category = getById(id);
+        categoryRepository.delete(category);
     }
     private CategoryResponse response(Category cat) {
         CategoryResponse categoryResponse = new CategoryResponse();

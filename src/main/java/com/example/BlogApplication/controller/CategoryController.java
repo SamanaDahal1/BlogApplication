@@ -36,5 +36,9 @@ public class CategoryController {
         Page<CategoryResponse> cat= categoryService.getAllCategories(pageable);
         return ResponseEntity.ok(cat);
     }
-    
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteBlog(@PathVariable Long id){
+        categoryService.deleteCategory(id);
+        return ResponseEntity.noContent().build();
+    }
 }
