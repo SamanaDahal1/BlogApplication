@@ -21,7 +21,6 @@ public class Blog {
     @Size(max=150)
     @Column(name="title")
     private String title;
-    @Lob
     @NotBlank
     @Column(name="content")
     private String content;

@@ -57,4 +57,9 @@ public class BlogController {
         Blog blog = blogService.removeFromFav(id);
         return ResponseEntity.ok(blog);
     }
+    @GetMapping("/search")
+    public ResponseEntity<List<Blog>> searchBlogs(@RequestParam String keyword){
+        List<Blog> blogs = blogService.searchBlogs(keyword);
+        return ResponseEntity.ok(blogs);
+    }
 }

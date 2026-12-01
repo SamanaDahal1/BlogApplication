@@ -53,6 +53,9 @@ public class BlogService {
         blog.setFav(false);
         return blogRepository.save(blog);
     }
+    public List<Blog> searchBlogs (String keyword){
+        return blogRepository.findByTitleContainingIgnoreCaseOrContentContainingIgnoreCase(keyword,keyword);
+    }
 
 
 

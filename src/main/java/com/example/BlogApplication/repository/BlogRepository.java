@@ -12,4 +12,5 @@ Long: its primary key
 */
 public interface BlogRepository extends JpaRepository <Blog,Long>{
     List<Blog> findByFavTrue();
+    List<Blog> findByTitleContainingIgnoreCaseOrContentContainingIgnoreCase(String titleKeyword,String contentKeyword);
 }
