@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -66,8 +67,9 @@ public class BlogController {
         return ResponseEntity.ok(blogs);
     }
     @GetMapping("/paginated")
-    public ResponseEntity<Page<Blog>> paginationList(@RequestParam int page,@RequestParam  int size){
-        Pageable pageable = PageRequest.of(page, size);
+    public ResponseEntity<Page<Blog>> paginationList(@RequestParam int page, @RequestParam int size , @RequestParam String  sort ,@RequestParam String direction){
+        Sort sort1 = Sort.by(Sort.Direction.valueOf(direction),sort);
+        Pageable pageable = PageRequest.of(page, size,sort1);
         Page<Blog> blogs = blogService.getALlBlogs(pageable);
         return ResponseEntity.ok(blogs);
     }
