@@ -2,6 +2,7 @@ package com.example.BlogApplication.controller;
 
 import com.example.BlogApplication.dto.CategoryResponse;
 import com.example.BlogApplication.dto.CategoryRequest;
+import com.example.BlogApplication.entity.Category;
 import com.example.BlogApplication.service.CategoryService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -36,6 +37,12 @@ public class CategoryController {
         Page<CategoryResponse> cat= categoryService.getAllCategories(pageable);
         return ResponseEntity.ok(cat);
     }
+    @PutMapping("/{id}")
+    public ResponseEntity<CategoryResponse> updateCategory(@PathVariable Long id,@Valid @RequestBody CategoryRequest request){
+        CategoryResponse cat = categoryService.updateCategory(id,request);
+        return ResponseEntity.ok(cat);
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteBlog(@PathVariable Long id){
         categoryService.deleteCategory(id);
