@@ -3,6 +3,7 @@ package com.example.BlogApplication.service;
 import com.example.BlogApplication.dto.CategoryRequest;
 import com.example.BlogApplication.dto.CategoryResponse;
 import com.example.BlogApplication.entity.Category;
+import com.example.BlogApplication.exception.CategoryInUseException;
 import com.example.BlogApplication.exception.ResourceNotFoundException;
 import com.example.BlogApplication.repository.BlogRepository;
 import com.example.BlogApplication.repository.CategoryRepository;
@@ -38,7 +39,7 @@ public class CategoryService {
     public void deleteCategory (Long id){
         Category category = getById(id);
         if (blogRepository.existsByCategory_Id(id)) {
-            throw new IllegalStateException("Cannot delete category because it is assigned to blogs");
+            throw new CategoryInUseException("Cannot delete category because it is assigned to blogs");
         }
         categoryRepository.delete(category);
     }
