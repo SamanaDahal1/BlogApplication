@@ -21,6 +21,9 @@ public class CategoryService {
        return categoryRepository.findById(id).orElseThrow(()->new ResourceNotFoundException("Category not Found"+id));
     }
     public CategoryResponse createCategory(CategoryRequest request){
+        if (categoryRepository.existsByName(request.getName())) {
+            throw new IllegalArgumentException("Category already exists");
+        }
         Category category = new Category();
         category.setName(request.getName());
         Category cat = categoryRepository.save(category);
