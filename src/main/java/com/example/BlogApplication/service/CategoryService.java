@@ -4,6 +4,7 @@ import com.example.BlogApplication.dto.CategoryRequest;
 import com.example.BlogApplication.dto.CategoryResponse;
 import com.example.BlogApplication.entity.Category;
 import com.example.BlogApplication.exception.ResourceNotFoundException;
+import com.example.BlogApplication.repository.BlogRepository;
 import com.example.BlogApplication.repository.CategoryRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class CategoryService {
     private final CategoryRepository categoryRepository;
+    private final BlogRepository blogRepository;
     private Category getById(Long id){
        return categoryRepository.findById(id).orElseThrow(()->new ResourceNotFoundException("Category not Found"+id));
     }
@@ -35,6 +37,9 @@ public class CategoryService {
     }
     public void deleteCategory (Long id){
         Category category = getById(id);
+        if (blogRepository.existsByCategory_Id(id)) {
+            throw new IllegalStateException("Cannot delete category because it is assigned to blogs");
+        }
         categoryRepository.delete(category);
     }
     private CategoryResponse response(Category cat) {
