@@ -38,4 +38,6 @@ public class Blog {
     @ManyToOne
     @JoinColumn(name = "category_id")
     private Category category;
+    @Column(name = "views")
+    private Long views = 0L;
 }

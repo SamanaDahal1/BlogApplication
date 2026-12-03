@@ -43,7 +43,9 @@ public class BlogService {
 
     public BlogResponse getBlogById(Long id)  {
         Blog blog = findById(id);
-        return  response(blog);
+        blog.setViews(blog.getViews()+1);
+        Blog blog1 = blogRepository.save(blog);
+        return  response(blog1);
     }
     public BlogResponse updateBlog(Long id ,BlogRequest blogRequest)  {
         Blog blog = findById(id);
@@ -89,6 +91,7 @@ public class BlogService {
         blogResponse.setCreatedAt(blog.getCreatedAt());
         blogResponse.setFav(blog.isFav());
         blogResponse.setCategory(blog.getCategory().getName());
+        blogResponse.setViews(blog.getViews());
         return blogResponse;
     }
     public Page<BlogResponse> getByCategory(String name,Pageable pageable){
