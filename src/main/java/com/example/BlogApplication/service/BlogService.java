@@ -63,6 +63,9 @@ public class BlogService {
         blog.setContent(blogRequest.getContent());
         Category category = getCategoriesName(blogRequest.getCategory());
         blog.setCategory(category);
+        if(blogRequest.getBlogStatus()!=null){
+            blog.setBlogStatus(blogRequest.getBlogStatus());
+        }
         Blog blog1 = blogRepository.save(blog);
         return response(blog1);
 
