@@ -7,6 +7,8 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name="blogs")
@@ -45,4 +47,7 @@ public class Blog {
     private BlogStatus blogStatus = BlogStatus.DRAFT;
     @Column(name ="likes")
     private Long likes =0L;
+    @ManyToMany
+    @JoinTable(name ="blog_tags",joinColumns = @JoinColumn(name = "blog_id"),inverseJoinColumns = @JoinColumn(name = "blog_name"))
+    private Set<Tag> tags = new HashSet<>();
 }
