@@ -1,5 +1,6 @@
 package com.example.BlogApplication.dto;
 
+import com.example.BlogApplication.entity.BlogStatus;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
@@ -17,4 +18,5 @@ public class BlogRequest {
     @Size(max = 100)
     private String author;
     private String category;
+    private BlogStatus blogStatus;
 }

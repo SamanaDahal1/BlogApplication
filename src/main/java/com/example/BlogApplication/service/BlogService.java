@@ -3,6 +3,7 @@ package com.example.BlogApplication.service;
 import com.example.BlogApplication.dto.BlogRequest;
 import com.example.BlogApplication.dto.BlogResponse;
 import com.example.BlogApplication.entity.Blog;
+import com.example.BlogApplication.entity.BlogStatus;
 import com.example.BlogApplication.entity.Category;
 import com.example.BlogApplication.exception.ResourceNotFoundException;
 import com.example.BlogApplication.repository.BlogRepository;
@@ -33,6 +34,13 @@ public class BlogService {
         blog.setContent(request.getContent());
         Category category = getCategoriesName(request.getCategory());
         blog.setCategory(category);
+        if(request.getBlogStatus()==null){
+            blog.setBlogStatus(BlogStatus.DRAFT);
+        }
+        else {
+            blog.setBlogStatus(request.getBlogStatus());
+        }
+
         Blog blog1 = blogRepository.save(blog);
         return response(blog1);
     }
@@ -45,6 +53,7 @@ public class BlogService {
         Blog blog = findById(id);
         blog.setViews(blog.getViews()+1);
         Blog blog1 = blogRepository.save(blog);
+
         return  response(blog1);
     }
     public BlogResponse updateBlog(Long id ,BlogRequest blogRequest)  {
@@ -92,6 +101,7 @@ public class BlogService {
         blogResponse.setFav(blog.isFav());
         blogResponse.setCategory(blog.getCategory().getName());
         blogResponse.setViews(blog.getViews());
+        blogResponse.setBlogStatus(blog.getBlogStatus());
         return blogResponse;
     }
     public Page<BlogResponse> getByCategory(String name,Pageable pageable){

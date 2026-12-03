@@ -1,5 +1,6 @@
 package com.example.BlogApplication.dto;
 
+import com.example.BlogApplication.entity.BlogStatus;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -17,4 +18,5 @@ public class BlogResponse {
     private boolean fav = false;
     private String category;
     private Long views=0L;
+    private BlogStatus blogStatus;
 }

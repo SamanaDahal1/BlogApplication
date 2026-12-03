@@ -40,4 +40,7 @@ public class Blog {
     private Category category;
     @Column(name = "views")
     private Long views = 0L;
+    @Enumerated(EnumType.STRING)
+    @Column(name="status")
+    private BlogStatus blogStatus = BlogStatus.DRAFT;
 }
