@@ -17,6 +17,7 @@ public class BlogResponse {
     private LocalDateTime createdAt;
     private boolean fav = false;
     private String category;
-    private Long views=0L;
+    private Long views;
     private BlogStatus blogStatus;
+    private Long likes;
 }

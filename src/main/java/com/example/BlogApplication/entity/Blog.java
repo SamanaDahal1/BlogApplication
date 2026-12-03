@@ -43,4 +43,6 @@ public class Blog {
     @Enumerated(EnumType.STRING)
     @Column(name="status")
     private BlogStatus blogStatus = BlogStatus.DRAFT;
+    @Column(name ="likes")
+    private Long likes =0L;
 }

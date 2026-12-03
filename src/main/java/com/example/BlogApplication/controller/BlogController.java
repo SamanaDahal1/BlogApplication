@@ -87,5 +87,15 @@ public class BlogController {
         Page<BlogResponse> blog = blogService.getByStatus(blogStatus,pageable);
         return ResponseEntity.ok(blog);
     }
+    @PutMapping("/{id}/like")
+    public ResponseEntity<BlogResponse> likeBlog(@PathVariable Long id){
+        BlogResponse blogResponse = blogService.likeBlog(id);
+        return ResponseEntity.ok(blogResponse);
+    }
+    @PutMapping("/{id}/unlike")
+    public ResponseEntity<BlogResponse> unlikeBlog(@PathVariable Long id){
+        BlogResponse blogResponse = blogService.unlikeBlog(id);
+        return ResponseEntity.ok(blogResponse);
+    }
 
 }

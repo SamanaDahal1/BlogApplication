@@ -105,6 +105,7 @@ public class BlogService {
         blogResponse.setCategory(blog.getCategory().getName());
         blogResponse.setViews(blog.getViews());
         blogResponse.setBlogStatus(blog.getBlogStatus());
+        blogResponse.setLikes(blog.getLikes());
         return blogResponse;
     }
     public Page<BlogResponse> getByCategory(String name,Pageable pageable){
@@ -115,5 +116,21 @@ public class BlogService {
         Page<Blog> blog = blogRepository.findByBlogStatus(blogStatus,pageable);
         return blog.map(this::response);
      }
+     public BlogResponse likeBlog(Long id){
+        Blog blog = findById(id);
+        blog.setLikes(blog.getLikes()+1);
+        Blog blog1 = blogRepository.save(blog);
+        return response(blog1);
+     }
+    public BlogResponse unlikeBlog(Long id){
+        Blog blog = findById(id);
+        if(blog.getLikes()>0){
+            blog.setLikes(blog.getLikes()-1);
+        }
+
+        Blog blog1 = blogRepository.save(blog);
+        return response(blog1);
+    }
+
 
 }
