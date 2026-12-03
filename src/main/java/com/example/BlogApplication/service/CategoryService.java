@@ -4,6 +4,7 @@ import com.example.BlogApplication.dto.CategoryRequest;
 import com.example.BlogApplication.dto.CategoryResponse;
 import com.example.BlogApplication.entity.Category;
 import com.example.BlogApplication.exception.CategoryInUseException;
+import com.example.BlogApplication.exception.DuplicateNameException;
 import com.example.BlogApplication.exception.ResourceNotFoundException;
 import com.example.BlogApplication.repository.BlogRepository;
 import com.example.BlogApplication.repository.CategoryRepository;
@@ -22,7 +23,7 @@ public class CategoryService {
     }
     public CategoryResponse createCategory(CategoryRequest request){
         if (categoryRepository.existsByName(request.getName())) {
-            throw new IllegalArgumentException("Category already exists");
+            throw new DuplicateNameException("Category already exists");
         }
         Category category = new Category();
         category.setName(request.getName());
