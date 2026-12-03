@@ -17,5 +17,6 @@ public interface BlogRepository extends JpaRepository <Blog,Long>{
     boolean existsByCategory_Id(Long categoryId);
     Page<Blog> findByBlogStatus(BlogStatus blogStatus,Pageable pageable);
     boolean existsByTags_Id(Long tagId);
+    Page<Blog> findByTags_Name(String tagName,Pageable pageable);
 
 }

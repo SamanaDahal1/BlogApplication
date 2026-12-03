@@ -34,10 +34,11 @@ public class BlogService {
     private Category getCategoriesName (String name){
         return categoryRepository.findByName(name).orElseThrow(()->new ResourceNotFoundException("Category not found: "+ name));
     }
+
     private Set<Tag> getTag(Set<Long> tagId){
         Set<Tag> tags = new HashSet<>();
         for(Long id : tagId){
-            tags.add(tagRepository.findById(id).orElseThrow(()->new ResourceNotFoundException("Tag not found")));
+            tags.add(tagRepository.findById(id).orElseThrow(()->new ResourceNotFoundException("Tag not found: "+tagId)));
 
         }
        return tags;
@@ -156,6 +157,10 @@ public class BlogService {
 
         Blog blog1 = blogRepository.save(blog);
         return response(blog1);
+    }
+    public Page<BlogResponse> getByTag(String tagName,Pageable pageable){
+        Page<Blog> tag = blogRepository.findByTags_Name(tagName,pageable);
+        return tag.map(this::response);
     }
 
 
