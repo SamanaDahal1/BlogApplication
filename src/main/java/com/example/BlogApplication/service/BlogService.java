@@ -111,5 +111,9 @@ public class BlogService {
         Page<Blog> blog = blogRepository.findByCategoryName(name ,pageable);
         return blog.map(this::response);
     }
+     public Page<BlogResponse> getByStatus(BlogStatus blogStatus,Pageable pageable){
+        Page<Blog> blog = blogRepository.findByBlogStatus(blogStatus,pageable);
+        return blog.map(this::response);
+     }
 
 }

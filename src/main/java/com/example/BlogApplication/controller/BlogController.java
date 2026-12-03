@@ -2,6 +2,7 @@ package com.example.BlogApplication.controller;
 
 import com.example.BlogApplication.dto.BlogRequest;
 import com.example.BlogApplication.dto.BlogResponse;
+import com.example.BlogApplication.entity.BlogStatus;
 import com.example.BlogApplication.service.BlogService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -78,6 +79,12 @@ public class BlogController {
     public ResponseEntity<Page<BlogResponse>> CategoryPagination (@RequestParam (defaultValue = "0") int page,@RequestParam(defaultValue = "2") int size,@PathVariable String name){
         Pageable pageable = PageRequest.of(page,size);
         Page<BlogResponse> blog = blogService.getByCategory(name,pageable);
+        return ResponseEntity.ok(blog);
+    }
+    @GetMapping("/status")
+    public ResponseEntity<Page<BlogResponse>> searchByStatus(BlogStatus blogStatus,@RequestParam (defaultValue = "0") int page , @RequestParam (defaultValue = "5") int size){
+        Pageable pageable = PageRequest.of(page,size);
+        Page<BlogResponse> blog = blogService.getByStatus(blogStatus,pageable);
         return ResponseEntity.ok(blog);
     }
 
