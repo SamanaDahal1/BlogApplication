@@ -6,6 +6,9 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.HashSet;
+import java.util.Set;
+
 @Getter
 @Setter
 public class BlogRequest {
@@ -19,4 +22,5 @@ public class BlogRequest {
     private String author;
     private String category;
     private BlogStatus blogStatus;
+    private Set<Long> tagIds = new HashSet<>();
 }

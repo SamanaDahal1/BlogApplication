@@ -2,16 +2,23 @@ package com.example.BlogApplication.service;
 
 import com.example.BlogApplication.dto.BlogRequest;
 import com.example.BlogApplication.dto.BlogResponse;
+import com.example.BlogApplication.dto.TagResponse;
 import com.example.BlogApplication.entity.Blog;
 import com.example.BlogApplication.entity.BlogStatus;
 import com.example.BlogApplication.entity.Category;
+import com.example.BlogApplication.entity.Tag;
 import com.example.BlogApplication.exception.ResourceNotFoundException;
 import com.example.BlogApplication.repository.BlogRepository;
 import com.example.BlogApplication.repository.CategoryRepository;
+import com.example.BlogApplication.repository.TagRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+
+import java.util.HashSet;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -19,12 +26,21 @@ import org.springframework.stereotype.Service;
 public class BlogService {
     private final BlogRepository blogRepository;
     private final CategoryRepository categoryRepository;
+    private final TagRepository tagRepository;
 
     private Blog findById(Long id){
        return blogRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Blog not found: " + id));
     }
     private Category getCategoriesName (String name){
         return categoryRepository.findByName(name).orElseThrow(()->new ResourceNotFoundException("Category not found: "+ name));
+    }
+    private Set<Tag> getTag(Set<Long> tagId){
+        Set<Tag> tags = new HashSet<>();
+        for(Long id : tagId){
+            tags.add(tagRepository.findById(id).orElseThrow(()->new ResourceNotFoundException("Tag not found")));
+
+        }
+       return tags;
     }
 
     public BlogResponse createBlog(BlogRequest request){
@@ -40,7 +56,7 @@ public class BlogService {
         else {
             blog.setBlogStatus(request.getBlogStatus());
         }
-
+        blog.setTags(getTag(request.getTagIds()));
         Blog blog1 = blogRepository.save(blog);
         return response(blog1);
     }
@@ -66,9 +82,9 @@ public class BlogService {
         if(blogRequest.getBlogStatus()!=null){
             blog.setBlogStatus(blogRequest.getBlogStatus());
         }
+        blog.setTags(getTag(blogRequest.getTagIds()));
         Blog blog1 = blogRepository.save(blog);
         return response(blog1);
-
     }
     public void deleteBlog(Long id){
         Blog blog = findById(id);
@@ -106,6 +122,16 @@ public class BlogService {
         blogResponse.setViews(blog.getViews());
         blogResponse.setBlogStatus(blog.getBlogStatus());
         blogResponse.setLikes(blog.getLikes());
+        blogResponse.setTags(blog.getTags()
+                        .stream()
+                        .map(tag -> {
+            TagResponse tagRes = new TagResponse();
+            tagRes.setId(tag.getId());
+            tagRes.setName(tag.getName());
+            return tagRes;
+        })
+                        .collect(Collectors.toSet()
+                        ));
         return blogResponse;
     }
     public Page<BlogResponse> getByCategory(String name,Pageable pageable){

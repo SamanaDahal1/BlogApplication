@@ -1,11 +1,15 @@
 package com.example.BlogApplication.dto;
 
 import com.example.BlogApplication.entity.BlogStatus;
+import com.example.BlogApplication.entity.Tag;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
+
 @Getter
 @Setter
 @NoArgsConstructor
@@ -20,4 +24,5 @@ public class BlogResponse {
     private Long views;
     private BlogStatus blogStatus;
     private Long likes;
+    private Set<TagResponse> tags = new HashSet<>();
 }
