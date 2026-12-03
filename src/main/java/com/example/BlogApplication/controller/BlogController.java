@@ -97,5 +97,18 @@ public class BlogController {
         BlogResponse blogResponse = blogService.unlikeBlog(id);
         return ResponseEntity.ok(blogResponse);
     }
+    @GetMapping("/tags/{tagName}")
+    public ResponseEntity<Page<BlogResponse>> getByTagName(@PathVariable String tagName,@RequestParam(defaultValue = "createdAt") String sort,@RequestParam(defaultValue = "DESC") String direction,@RequestParam (defaultValue = "0") int page , @RequestParam (defaultValue = "2") int size){
+        if(!direction.equalsIgnoreCase("ASC")&&(!direction.equalsIgnoreCase("DESC"))){
+            throw new IllegalArgumentException("Invalid sort direction");
+        }
+        if(!sort.equalsIgnoreCase("author")&&(!sort.equalsIgnoreCase("title")&&(!sort.equalsIgnoreCase("createdAt")))){
+            throw  new IllegalArgumentException("Invalid sort entity");
+        }
+        Sort sort1 = Sort.by(Sort.Direction.valueOf(direction.toUpperCase()),sort);
+        Pageable pageable = PageRequest.of(page,size,sort1);
+        Page<BlogResponse> blog = blogService.getByTag(tagName,pageable);
+        return ResponseEntity.ok(blog);
+    }
 
 }
