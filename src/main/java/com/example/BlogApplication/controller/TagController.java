@@ -1,0 +1,50 @@
+package com.example.BlogApplication.controller;
+
+import com.example.BlogApplication.dto.TagRequest;
+import com.example.BlogApplication.dto.TagResponse;
+import com.example.BlogApplication.service.TagService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/tags")
+@RequiredArgsConstructor
+public class TagController {
+    private final TagService tagService;
+    @PostMapping
+    public ResponseEntity<TagResponse> createTag (@Valid @RequestBody TagRequest request){
+        TagResponse response =tagService.createTag(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+    @GetMapping
+    public ResponseEntity<Page<TagResponse>> getAllTags(@RequestParam(defaultValue = "0")int page, @RequestParam (defaultValue = "5") int size , @RequestParam (defaultValue = "name") String sort, @RequestParam(defaultValue = "DESC") String direction){
+        if(!direction.equalsIgnoreCase("ASC")&&(!direction.equalsIgnoreCase("DESC"))){
+            throw new IllegalArgumentException("Invalid sort direction");
+        }
+        if(!sort.equalsIgnoreCase("name")){
+            throw  new IllegalArgumentException("Invalid sort entity");
+        }
+        Sort sort1 = Sort.by(Sort.Direction.valueOf(direction.toUpperCase()),sort);
+        Pageable pageable = PageRequest.of(page, size,sort1);
+        Page<TagResponse> tag= tagService.getAllTags(pageable);
+        return ResponseEntity.ok(tag);
+    }
+    @PutMapping("/{id}")
+    public ResponseEntity<TagResponse> updateTag(@PathVariable Long id,@Valid @RequestBody TagRequest request){
+        TagResponse tag = tagService.updateTag(id,request);
+        return ResponseEntity.ok(tag);
+    }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteTag(@PathVariable Long id){
+        tagService.deleteTag(id);
+        return ResponseEntity.noContent().build();
+    }
+}
+

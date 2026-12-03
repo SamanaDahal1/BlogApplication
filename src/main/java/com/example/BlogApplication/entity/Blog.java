@@ -48,6 +48,6 @@ public class Blog {
     @Column(name ="likes")
     private Long likes =0L;
     @ManyToMany
-    @JoinTable(name ="blog_tags",joinColumns = @JoinColumn(name = "blog_id"),inverseJoinColumns = @JoinColumn(name = "blog_name"))
+    @JoinTable(name ="blog_tags",joinColumns = @JoinColumn(name = "blog_id"),inverseJoinColumns = @JoinColumn(name = "tag_id"))
     private Set<Tag> tags = new HashSet<>();
 }
