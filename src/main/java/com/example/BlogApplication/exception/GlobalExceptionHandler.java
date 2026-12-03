@@ -38,4 +38,8 @@ public class GlobalExceptionHandler {
     ResponseEntity<String> alreadyExists(DuplicateNameException e){
         return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
     }
+    @ExceptionHandler(TagsInUseException.class)
+    ResponseEntity<String> tagInUse(TagsInUseException e){
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+    }
 }
