@@ -1,14 +1,23 @@
 package com.example.BlogApplication.controller;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import com.example.BlogApplication.dto.RegisterRequest;
+import com.example.BlogApplication.dto.RegisterResponse;
+import com.example.BlogApplication.service.UserService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/auth")
+@RequiredArgsConstructor
 public class AuthController {
-    @GetMapping("/test")
-    public String test(){
-        return "Endpoint working";
+    private final UserService userService;
+
+    @PostMapping("/register")
+    public ResponseEntity<RegisterResponse> registerResponse (@Valid @RequestBody RegisterRequest request){
+        RegisterResponse response =userService.register(request);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 }
