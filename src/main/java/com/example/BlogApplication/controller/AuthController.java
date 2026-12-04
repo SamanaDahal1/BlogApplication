@@ -1,5 +1,7 @@
 package com.example.BlogApplication.controller;
 
+import com.example.BlogApplication.dto.LoginRequest;
+import com.example.BlogApplication.dto.LoginResponse;
 import com.example.BlogApplication.dto.RegisterRequest;
 import com.example.BlogApplication.dto.RegisterResponse;
 import com.example.BlogApplication.service.UserService;
@@ -19,5 +21,10 @@ public class AuthController {
     public ResponseEntity<RegisterResponse> registerResponse (@Valid @RequestBody RegisterRequest request){
         RegisterResponse response =userService.register(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> login (@Valid @RequestBody LoginRequest request){
+       LoginResponse loginResponse= userService.login(request);
+       return ResponseEntity.ok(loginResponse);
     }
 }
