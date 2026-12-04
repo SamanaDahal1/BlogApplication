@@ -1,11 +1,14 @@
 package com.example.BlogApplication.service;
 
+import com.example.BlogApplication.dto.LoginRequest;
+import com.example.BlogApplication.dto.LoginResponse;
 import com.example.BlogApplication.dto.RegisterRequest;
 import com.example.BlogApplication.dto.RegisterResponse;
 import com.example.BlogApplication.entity.Role;
 import com.example.BlogApplication.entity.User;
 import com.example.BlogApplication.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -33,6 +36,19 @@ public class UserService {
         register.setEmail(user.getEmail());
         register.setRole(user.getRole());
         return register;
+    }
+    public LoginResponse login (LoginRequest request){
+        User user = repository.findByEmail(request.getEmail()).orElseThrow(()->new BadCredentialsException("Invalid email or password"));
+
+        if(!passwordEncoder.matches(request.getPassword(),user.getPassword())){
+            throw new BadCredentialsException("Invalid email or password");
+        }
+        LoginResponse loginResponse =new LoginResponse();
+        loginResponse.setId(user.getId());
+        loginResponse.setName(user.getName());
+        loginResponse.setEmail(user.getEmail());
+        loginResponse.setRole(user.getRole());
+        return loginResponse;
     }
 
 }
