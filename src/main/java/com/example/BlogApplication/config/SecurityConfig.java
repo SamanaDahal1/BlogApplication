@@ -1,5 +1,8 @@
 package com.example.BlogApplication.config;
 
+import com.example.BlogApplication.security.JwtAuthenticationFilter;
+import lombok.RequiredArgsConstructor;
+import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -7,11 +10,15 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
 @EnableWebSecurity
+@RequiredArgsConstructor
 public class SecurityConfig {
+    private final JwtAuthenticationFilter authenticationFilter;
     @Bean
      public SecurityFilterChain filterChain (HttpSecurity http) throws Exception{
     http.csrf(AbstractHttpConfigurer::disable)
@@ -19,6 +26,8 @@ public class SecurityConfig {
                     .permitAll()
                     .anyRequest()
                     .authenticated())
+                    .sessionManagement(session->session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                    .addFilterBefore(authenticationFilter, UsernamePasswordAuthenticationFilter.class)
                     .exceptionHandling(exception -> exception.authenticationEntryPoint((request, response, authException) ->
                         response.sendError(401, "Authentication required")
                 )
@@ -28,5 +37,11 @@ public class SecurityConfig {
     @Bean
     public AuthenticationManager authenticationManager (AuthenticationConfiguration config){
         return config.getAuthenticationManager();
+    }
+    @Bean
+    public FilterRegistrationBean<JwtAuthenticationFilter> filterRegistrationBean (JwtAuthenticationFilter filter){
+        FilterRegistrationBean <JwtAuthenticationFilter> registrationBean = new FilterRegistrationBean<>(filter);
+        registrationBean.setEnabled(false);
+        return registrationBean;
     }
 }
