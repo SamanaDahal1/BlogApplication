@@ -1,11 +1,15 @@
 package com.example.BlogApplication.security;
 
+import com.example.BlogApplication.entity.User;
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.webmvc.autoconfigure.WebMvcProperties;
 import org.springframework.stereotype.Service;
 
+import javax.crypto.SecretKey;
 import java.security.Key;
 import java.util.Date;
 import java.util.HashMap;
@@ -32,5 +36,17 @@ public class JwtService {
         private Key getSignKey(){
             byte[] keyBytes = Decoders.BASE64.decode(secret);
             return Keys.hmacShaKeyFor(keyBytes);
+        }
+        public String extractEmail(String secret){
+            return Jwts.parser()
+                    .verifyWith((SecretKey) getSignKey())
+                    .build()
+                    .parseSignedClaims(secret)
+                    .getPayload()
+                    .getSubject();
+        }
+        public boolean valid (String token, User user){
+           String tokens = extractEmail(token);
+           return user.getEmail().equalsIgnoreCase(tokens);
         }
 }
