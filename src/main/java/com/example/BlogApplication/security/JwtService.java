@@ -7,6 +7,7 @@ import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.webmvc.autoconfigure.WebMvcProperties;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
@@ -45,8 +46,8 @@ public class JwtService {
                     .getPayload()
                     .getSubject();
         }
-        public boolean valid (String token, User user){
+        public boolean valid (String token, UserDetails user){
            String tokens = extractEmail(token);
-           return user.getEmail().equalsIgnoreCase(tokens);
+           return user.getUsername().equalsIgnoreCase(tokens);
         }
 }
