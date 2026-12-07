@@ -31,8 +31,11 @@ public class SecurityConfig {
                     .sessionManagement(session->session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                     .addFilterBefore(authenticationFilter, UsernamePasswordAuthenticationFilter.class)
                     .exceptionHandling(exception -> exception.authenticationEntryPoint((request, response, authException) ->
-                        response.sendError(401, "Authentication required")
-                )
+                        response.sendError(401, "Authentication required"))
+                            .accessDeniedHandler((request, response, accessDeniedException) -> {
+                                System.out.println("403 ERROR: " + accessDeniedException.getMessage());
+                                response.sendError(403, "Access denied");
+                            })
         );
         return http.build();
     }

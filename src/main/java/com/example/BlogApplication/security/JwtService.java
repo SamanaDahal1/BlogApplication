@@ -1,12 +1,9 @@
 package com.example.BlogApplication.security;
 
-import com.example.BlogApplication.entity.User;
-import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.webmvc.autoconfigure.WebMvcProperties;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
 
@@ -46,8 +43,16 @@ public class JwtService {
                     .getPayload()
                     .getSubject();
         }
-        public boolean valid (String token, UserDetails user){
-           String tokens = extractEmail(token);
-           return user.getUsername().equalsIgnoreCase(tokens);
+        public boolean valid (String token, UserDetails user) {
+            String email = extractEmail(token);
+            Date expiration = Jwts.parser()
+                    .verifyWith((SecretKey) getSignKey())
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload()
+                    .getExpiration();
+            boolean emailMatch = user.getUsername().equalsIgnoreCase(email);
+            boolean notExpired = expiration.after(new Date());
+            return emailMatch && notExpired;
         }
 }
