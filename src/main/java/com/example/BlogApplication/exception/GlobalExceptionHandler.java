@@ -42,4 +42,8 @@ public class GlobalExceptionHandler {
     ResponseEntity<String> tagInUse(TagsInUseException e){
         return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
     }
+    @ExceptionHandler(EmailAlreadyExistsException.class)
+    ResponseEntity<String> alreadyEmailExist(EmailAlreadyExistsException e){
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(e.getMessage());
+    }
 }

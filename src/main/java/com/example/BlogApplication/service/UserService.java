@@ -6,6 +6,7 @@ import com.example.BlogApplication.dto.RegisterRequest;
 import com.example.BlogApplication.dto.RegisterResponse;
 import com.example.BlogApplication.entity.Role;
 import com.example.BlogApplication.entity.User;
+import com.example.BlogApplication.exception.EmailAlreadyExistsException;
 import com.example.BlogApplication.repository.UserRepository;
 import com.example.BlogApplication.security.JwtService;
 import lombok.RequiredArgsConstructor;
@@ -24,7 +25,7 @@ public class UserService {
 
     public RegisterResponse register(RegisterRequest request){
        if(repository.existsByEmail(request.getEmail())){
-           throw new RuntimeException("Email already registered");
+           throw new EmailAlreadyExistsException("Email already registered");
        }
        User user = new User();
        user.setName(request.getName());
