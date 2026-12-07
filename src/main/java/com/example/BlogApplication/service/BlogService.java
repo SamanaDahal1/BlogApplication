@@ -3,18 +3,17 @@ package com.example.BlogApplication.service;
 import com.example.BlogApplication.dto.BlogRequest;
 import com.example.BlogApplication.dto.BlogResponse;
 import com.example.BlogApplication.dto.TagResponse;
-import com.example.BlogApplication.entity.Blog;
-import com.example.BlogApplication.entity.BlogStatus;
-import com.example.BlogApplication.entity.Category;
-import com.example.BlogApplication.entity.Tag;
+import com.example.BlogApplication.entity.*;
 import com.example.BlogApplication.exception.ResourceNotFoundException;
 import com.example.BlogApplication.repository.BlogRepository;
 import com.example.BlogApplication.repository.CategoryRepository;
 import com.example.BlogApplication.repository.TagRepository;
+import com.example.BlogApplication.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.HashSet;
@@ -29,6 +28,7 @@ public class BlogService {
     private final CategoryRepository categoryRepository;
     private final TagRepository tagRepository;
     private final ModelMapper mapper;
+    private final UserRepository userRepository;
 
     private Blog findById(Long id){
        return blogRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Blog not found: " + id));
@@ -49,8 +49,10 @@ public class BlogService {
     public BlogResponse createBlog(BlogRequest request){
         Blog blog = new Blog();
         blog.setTitle(request.getTitle());
-        blog.setAuthor(request.getAuthor());
         blog.setContent(request.getContent());
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        User user =userRepository.findByEmail(email).orElseThrow(() -> new ResourceNotFoundException("Email not found: " + email));
+        blog.setUser(user);
         Category category = getCategoriesName(request.getCategory());
         blog.setCategory(category);
         if(request.getBlogStatus()==null){
@@ -78,7 +80,6 @@ public class BlogService {
     public BlogResponse updateBlog(Long id ,BlogRequest blogRequest)  {
         Blog blog = findById(id);
         blog.setTitle(blogRequest.getTitle());
-        blog.setAuthor(blogRequest.getAuthor());
         blog.setContent(blogRequest.getContent());
         Category category = getCategoriesName(blogRequest.getCategory());
         blog.setCategory(category);
@@ -106,7 +107,7 @@ public class BlogService {
         return response(blog1);
     }
     public Page<BlogResponse> searchBlogs (String keyword,Pageable pageable){
-        Page<Blog> blog= blogRepository.findByTitleContainingIgnoreCaseOrContentContainingIgnoreCaseOrAuthorContainingIgnoreCase(keyword,keyword,keyword,pageable);
+        Page<Blog> blog= blogRepository.findByTitleContainingIgnoreCaseOrContentContainingIgnoreCaseOrUser_NameContainingIgnoreCase(keyword,keyword,keyword,pageable);
         return blog.map(this::response) ;
     }
     public Page<BlogResponse> paginationGetFav (Pageable pageable){
@@ -116,6 +117,7 @@ public class BlogService {
     public BlogResponse response (Blog blog){
         BlogResponse blogResponse = mapper.map(blog,BlogResponse.class);
         blogResponse.setCategory(blog.getCategory().getName());
+        blogResponse.setAuthor(blog.getUser().getName());
         blogResponse.setTags(blog.getTags()
                         .stream()
                         .map(tag -> mapper.map(tag,TagResponse.class))

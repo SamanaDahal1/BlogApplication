@@ -26,10 +26,9 @@ public class Blog {
     @NotBlank
     @Column(name="content")
     private String content;
-    @NotBlank
-    @Size(max = 100)
-    @Column(name= "author")
-    private String author;
+    @ManyToOne
+    @JoinColumn(name = "user_id",nullable = false)
+    private User user;
     @Column(name = "createdAt")
     private LocalDateTime createdAt;
     @PrePersist
@@ -50,4 +49,5 @@ public class Blog {
     @ManyToMany
     @JoinTable(name ="blog_tags",joinColumns = @JoinColumn(name = "blog_id"),inverseJoinColumns = @JoinColumn(name = "tag_id"))
     private Set<Tag> tags = new HashSet<>();
+
 }

@@ -17,9 +17,6 @@ public class BlogRequest {
     private String title;
     @NotBlank
     private String content;
-    @NotBlank
-    @Size(max = 100)
-    private String author;
     private String category;
     private BlogStatus blogStatus;
     private Set<Long> tagIds = new HashSet<>();
