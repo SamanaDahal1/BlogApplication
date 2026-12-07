@@ -1,12 +1,10 @@
 package com.example.BlogApplication.service;
 
-import com.example.BlogApplication.dto.LoginRequest;
-import com.example.BlogApplication.dto.LoginResponse;
-import com.example.BlogApplication.dto.RegisterRequest;
-import com.example.BlogApplication.dto.RegisterResponse;
+import com.example.BlogApplication.dto.*;
 import com.example.BlogApplication.entity.Role;
 import com.example.BlogApplication.entity.User;
 import com.example.BlogApplication.exception.EmailAlreadyExistsException;
+import com.example.BlogApplication.exception.ResourceNotFoundException;
 import com.example.BlogApplication.repository.UserRepository;
 import com.example.BlogApplication.security.JwtService;
 import lombok.RequiredArgsConstructor;
@@ -14,6 +12,8 @@ import org.modelmapper.ModelMapper;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -47,6 +47,12 @@ public class UserService {
         String token = jwtService.generateToken(user.getEmail());
         loginResponse.setToken(token);
         return loginResponse;
+    }
+    public RegisterResponse updateUserRole(Long id, RoleUpdateRequest request){
+        User user = repository.findById(id).orElseThrow(()->new ResourceNotFoundException("Id not found: "+id));
+        user.setRole(request.getRole());
+        User user1= repository.save(user);
+        return response(user1);
     }
 
 }
