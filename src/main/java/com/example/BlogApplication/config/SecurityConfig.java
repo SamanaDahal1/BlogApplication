@@ -1,6 +1,7 @@
 package com.example.BlogApplication.config;
 
 import com.example.BlogApplication.security.JwtAuthenticationFilter;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
@@ -33,7 +34,6 @@ public class SecurityConfig {
                     .exceptionHandling(exception -> exception.authenticationEntryPoint((request, response, authException) ->
                         response.sendError(401, "Authentication required"))
                             .accessDeniedHandler((request, response, accessDeniedException) -> {
-                                System.out.println("403 ERROR: " + accessDeniedException.getMessage());
                                 response.setStatus(HttpServletResponse.SC_FORBIDDEN);
                                 response.setContentType("text/plain");
                                 response.getWriter().write("Access denied");
