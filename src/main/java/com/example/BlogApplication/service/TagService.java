@@ -3,13 +3,13 @@ package com.example.BlogApplication.service;
 import com.example.BlogApplication.dto.TagRequest;
 import com.example.BlogApplication.dto.TagResponse;
 import com.example.BlogApplication.entity.Tag;
-import com.example.BlogApplication.exception.CategoryInUseException;
 import com.example.BlogApplication.exception.DuplicateNameException;
 import com.example.BlogApplication.exception.ResourceNotFoundException;
 import com.example.BlogApplication.exception.TagsInUseException;
 import com.example.BlogApplication.repository.BlogRepository;
 import com.example.BlogApplication.repository.TagRepository;
 import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -20,14 +20,12 @@ import org.springframework.stereotype.Service;
 public class TagService {
     private final BlogRepository blogRepository;
     private final TagRepository tagRepository;
+    private final ModelMapper mapper;
     private Tag tag(Long id){
         return tagRepository.findById(id).orElseThrow(()-> new ResourceNotFoundException("Tag not found: "+id));
     }
     private TagResponse response(Tag tag) {
-        TagResponse tagResponse = new TagResponse();
-        tagResponse.setId(tag.getId());
-        tagResponse.setName(tag.getName());
-        return tagResponse;
+        return mapper.map(tag ,TagResponse.class);
     }
     public TagResponse createTag(TagRequest request){
         if(tagRepository.existsByName(request.getName())){

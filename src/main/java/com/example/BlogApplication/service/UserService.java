@@ -9,6 +9,7 @@ import com.example.BlogApplication.entity.User;
 import com.example.BlogApplication.repository.UserRepository;
 import com.example.BlogApplication.security.JwtService;
 import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -19,6 +20,7 @@ public class UserService {
     private final UserRepository repository;
     private final PasswordEncoder passwordEncoder ;
     private final JwtService jwtService;
+    private final ModelMapper mapper;
 
     public RegisterResponse register(RegisterRequest request){
        if(repository.existsByEmail(request.getEmail())){
@@ -33,24 +35,14 @@ public class UserService {
        return response(user1);
     }
     private RegisterResponse response(User user) {
-        RegisterResponse register = new RegisterResponse();
-
-        register.setId(user.getId());
-        register.setName(user.getName());
-        register.setEmail(user.getEmail());
-        register.setRole(user.getRole());
-        return register;
+        return mapper.map(user,RegisterResponse.class);
     }
     public LoginResponse login (LoginRequest request){
         User user = repository.findByEmail(request.getEmail()).orElseThrow(()->new BadCredentialsException("Invalid email or password"));
         if(!passwordEncoder.matches(request.getPassword(),user.getPassword())){
             throw new BadCredentialsException("Invalid email or password");
         }
-        LoginResponse loginResponse =new LoginResponse();
-        loginResponse.setId(user.getId());
-        loginResponse.setName(user.getName());
-        loginResponse.setEmail(user.getEmail());
-        loginResponse.setRole(user.getRole());
+        LoginResponse loginResponse =mapper.map(user,LoginResponse.class);
         String token = jwtService.generateToken(user.getEmail());
         loginResponse.setToken(token);
         return loginResponse;

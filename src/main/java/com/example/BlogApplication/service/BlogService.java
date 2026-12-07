@@ -12,6 +12,7 @@ import com.example.BlogApplication.repository.BlogRepository;
 import com.example.BlogApplication.repository.CategoryRepository;
 import com.example.BlogApplication.repository.TagRepository;
 import lombok.RequiredArgsConstructor;
+import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -27,6 +28,7 @@ public class BlogService {
     private final BlogRepository blogRepository;
     private final CategoryRepository categoryRepository;
     private final TagRepository tagRepository;
+    private final ModelMapper mapper;
 
     private Blog findById(Long id){
        return blogRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Blog not found: " + id));
@@ -112,25 +114,11 @@ public class BlogService {
         return blog.map(this::response);
     }
     public BlogResponse response (Blog blog){
-        BlogResponse blogResponse = new BlogResponse();
-        blogResponse.setId(blog.getId());
-        blogResponse.setTitle(blog.getTitle());
-        blogResponse.setAuthor(blog.getAuthor());
-        blogResponse.setContent(blog.getContent());
-        blogResponse.setCreatedAt(blog.getCreatedAt());
-        blogResponse.setFav(blog.isFav());
+        BlogResponse blogResponse = mapper.map(blog,BlogResponse.class);
         blogResponse.setCategory(blog.getCategory().getName());
-        blogResponse.setViews(blog.getViews());
-        blogResponse.setBlogStatus(blog.getBlogStatus());
-        blogResponse.setLikes(blog.getLikes());
         blogResponse.setTags(blog.getTags()
                         .stream()
-                        .map(tag -> {
-            TagResponse tagRes = new TagResponse();
-            tagRes.setId(tag.getId());
-            tagRes.setName(tag.getName());
-            return tagRes;
-        })
+                        .map(tag -> mapper.map(tag,TagResponse.class))
                         .collect(Collectors.toSet()
                         ));
         return blogResponse;
