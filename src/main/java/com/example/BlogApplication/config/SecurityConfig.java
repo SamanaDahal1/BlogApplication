@@ -34,7 +34,9 @@ public class SecurityConfig {
                         response.sendError(401, "Authentication required"))
                             .accessDeniedHandler((request, response, accessDeniedException) -> {
                                 System.out.println("403 ERROR: " + accessDeniedException.getMessage());
-                                response.sendError(403, "Access denied");
+                                response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                                response.setContentType("text/plain");
+                                response.getWriter().write("Access denied");
                             })
         );
         return http.build();

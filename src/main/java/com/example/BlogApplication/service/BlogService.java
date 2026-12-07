@@ -13,10 +13,10 @@ import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-
-import java.util.HashSet;
+import org.springframework.security.access.AccessDeniedException;import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -79,6 +79,7 @@ public class BlogService {
     }
     public BlogResponse updateBlog(Long id ,BlogRequest blogRequest)  {
         Blog blog = findById(id);
+        checkBlogOwner(blog);
         blog.setTitle(blogRequest.getTitle());
         blog.setContent(blogRequest.getContent());
         Category category = getCategoriesName(blogRequest.getCategory());
@@ -90,8 +91,9 @@ public class BlogService {
         Blog blog1 = blogRepository.save(blog);
         return response(blog1);
     }
-    public void deleteBlog(Long id){
+    public void deleteBlog(Long id) {
         Blog blog = findById(id);
+        checkBlogOwner(blog);
         blogRepository.delete(blog);
     }
     public BlogResponse markFavBlogs (Long id){
@@ -151,6 +153,16 @@ public class BlogService {
     public Page<BlogResponse> getByTag(String tagName,Pageable pageable){
         Page<Blog> tag = blogRepository.findByTags_Name(tagName,pageable);
         return tag.map(this::response);
+    }
+    private void checkBlogOwner(Blog blog) {
+        String email = SecurityContextHolder.getContext().getAuthentication().getName();
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        boolean isAdmin=authentication.getAuthorities().stream()
+                .anyMatch(authority->authority.getAuthority().equalsIgnoreCase("ROLE_ADMIN"));
+        if(!isAdmin && !email.equalsIgnoreCase(blog.getUser().getEmail())){
+                throw new AccessDeniedException("You can only manage your own blogs");
+
+        }
     }
 
 

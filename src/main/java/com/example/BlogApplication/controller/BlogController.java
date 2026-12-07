@@ -54,7 +54,7 @@ public class BlogController {
         BlogResponse blog = blogService.updateBlog(id,request);
         return ResponseEntity.ok(blog);
     }
-    @PreAuthorize("hasAnyRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN','AUTHOR')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteBlog(@PathVariable Long id){
         blogService.deleteBlog(id);
