@@ -107,7 +107,7 @@ public class BlogService {
     }
     public BlogResponse updateBlog(Long id ,BlogRequest blogRequest)  {
         Blog blog = findById(id);
-        checkBlogOwner(blog);
+       checkBlogOwner(blog);
         blog.setTitle(blogRequest.getTitle());
         blog.setContent(blogRequest.getContent());
         Category category = getCategoriesName(blogRequest.getCategory());
@@ -139,10 +139,10 @@ public class BlogService {
     public Page<BlogResponse> searchBlogs (String keyword,Pageable pageable) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String email = authentication.getName();
-        boolean isAuthor = authentication.getAuthorities().stream()
-                .anyMatch(authority -> authority.getAuthority().equalsIgnoreCase("ROLE_AUTHOR"));
+        boolean isAuthorOrAdmin = authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equalsIgnoreCase("ROLE_AUTHOR") || authority.getAuthority().equalsIgnoreCase("ROLE_ADMIN"));
         Page<Blog> blog;
-        if(isAuthor){
+        if(isAuthorOrAdmin){
             blog=blogRepository.searchVisibleBlogsForAuthor(BlogStatus.PUBLISHED,BlogStatus.DRAFT,email,keyword,pageable);
         }else {
             blog = blogRepository.searchPublishedBlogs(BlogStatus.PUBLISHED,keyword,pageable);
@@ -165,7 +165,16 @@ public class BlogService {
         return blogResponse;
     }
     public Page<BlogResponse> getByCategory(String name,Pageable pageable){
-        Page<Blog> blog = blogRepository.findByCategoryName(name ,pageable);
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
+        boolean isAuthorOrAdmin = authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equalsIgnoreCase("ROLE_AUTHOR") || authority.getAuthority().equalsIgnoreCase("ROLE_ADMIN"));
+        Page<Blog> blog;
+        if(isAuthorOrAdmin){
+            blog=blogRepository.findVisibleBlogsByCategory(BlogStatus.PUBLISHED,BlogStatus.DRAFT,email,name,pageable);
+        }else {
+            blog = blogRepository.findByCategoryNameAndBlogStatus(name,BlogStatus.PUBLISHED,pageable);
+        }
         return blog.map(this::response);
     }
      public Page<BlogResponse> getByStatus(BlogStatus blogStatus,Pageable pageable){
@@ -194,9 +203,7 @@ public class BlogService {
     private void checkBlogOwner(Blog blog) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String email = authentication.getName();
-        boolean isAdmin=authentication.getAuthorities().stream()
-                .anyMatch(authority->authority.getAuthority().equalsIgnoreCase("ROLE_ADMIN"));
-        if(!isAdmin && !email.equalsIgnoreCase(blog.getUser().getEmail())){
+        if(!email.equalsIgnoreCase(blog.getUser().getEmail())){
                 throw new AccessDeniedException("You can only manage your own blogs");
 
         }
