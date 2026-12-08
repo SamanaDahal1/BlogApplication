@@ -95,8 +95,14 @@ public class BlogService {
     public BlogResponse getBlogById(Long id)  {
         Blog blog=findById(id);
         checkBlogVisibility(blog);
-        blog.setViews(blog.getViews()+1);
-        Blog blog1= blogRepository.save(blog);
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
+        Blog blog1;
+        boolean isOwner=email.equalsIgnoreCase(blog.getUser().getEmail());
+        if(!isOwner){
+            blog.setViews(blog.getViews() + 1);
+        }
+        blog1= blogRepository.save(blog);
         return  response(blog1);
     }
     public BlogResponse updateBlog(Long id ,BlogRequest blogRequest)  {
