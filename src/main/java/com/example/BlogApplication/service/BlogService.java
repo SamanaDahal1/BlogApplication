@@ -29,6 +29,7 @@ public class BlogService {
     private final ModelMapper mapper;
     private final UserRepository userRepository;
     private final FavouriteRepository favouriteRepository;
+    private final BlogLikeRepository blogLikeRepository;
 
     private Blog findById(Long id){
        return blogRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Blog not found: " + id));
@@ -70,16 +71,19 @@ public class BlogService {
         blogResponse.setCategory(blog.getCategory().getName());
         blogResponse.setAuthor(blog.getUser().getName());
         blogResponse.setFavCount(favouriteRepository.countByBlog_Id(blog.getId()));
-        blogResponse.setTags(blog.getTags()
-                .stream()
-                .map(tag -> mapper.map(tag,TagResponse.class))
-                .collect(Collectors.toSet()
-                ));
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String email = authentication.getName();
         User user = userRepository.findByEmail(email).orElseThrow(() -> new ResourceNotFoundException("User not found"));
         boolean isFav = favouriteRepository.existsByUser_IdAndBlog_Id(user.getId(), blog.getId());
         blogResponse.setFav(isFav);
+        blogResponse.setTags(blog.getTags()
+                .stream()
+                .map(tag -> mapper.map(tag,TagResponse.class))
+                .collect(Collectors.toSet()
+                ));
+        blogResponse.setLikes(blogLikeRepository.countByBlog_Id(blog.getId()));
+        boolean user1 = blogLikeRepository.existsByUser_IdAndBlog_Id(user.getId(), blog.getId());
+        blogResponse.setLiked(user1);
         return blogResponse;
     }
 
@@ -247,19 +251,29 @@ public class BlogService {
         return favourites.map(favourite -> response(favourite.getBlog()));    }
 
      public BlogResponse likeBlog(Long id){
+        Authentication authentication =SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
+        User user= userRepository.findByEmail(email).orElseThrow(()->new ResourceNotFoundException("User not found"));
         Blog blog = findById(id);
-        blog.setLikes(blog.getLikes()+1);
-        Blog blog1 = blogRepository.save(blog);
-        return response(blog1);
+        checkBlogVisibility(blog);
+        boolean alreadyLiked = blogLikeRepository.existsByUser_IdAndBlog_Id(user.getId(), blog.getId());
+        if(!alreadyLiked){
+            BlogLike blogLike = new BlogLike();
+            blogLike.setUser(user);
+            blogLike.setBlog(blog);
+            blogLikeRepository.save(blogLike);
+        }
+        return response(blog);
      }
     public BlogResponse unlikeBlog(Long id){
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
+        User user= userRepository.findByEmail(email).orElseThrow(()->new ResourceNotFoundException("User not found"));
         Blog blog = findById(id);
-        if(blog.getLikes()>0){
-            blog.setLikes(blog.getLikes()-1);
-        }
-
-        Blog blog1 = blogRepository.save(blog);
-        return response(blog1);
+        checkBlogVisibility(blog);
+        Optional<BlogLike>inRecord = blogLikeRepository.findByUser_IdAndBlog_Id(user.getId(), blog.getId());
+        BlogLike blogLike = inRecord.orElseThrow(()->new ResourceNotFoundException("You haven't liked this blog"));
+        blogLikeRepository.delete(blogLike);
+        return response(blog);
     }
-
 }

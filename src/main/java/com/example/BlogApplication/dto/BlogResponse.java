@@ -25,5 +25,6 @@ public class BlogResponse {
     private Long views;
     private BlogStatus blogStatus;
     private Long likes;
+    private boolean liked;
     private Set<TagResponse> tags = new HashSet<>();
 }
