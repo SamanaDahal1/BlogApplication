@@ -36,10 +36,10 @@ public class BlogService {
     private void checkBlogVisibility(Blog blog) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String email = authentication.getName();
-        boolean isAuthor = authentication.getAuthorities().stream()
-                .anyMatch(authority -> authority.getAuthority().equalsIgnoreCase("ROLE_AUTHOR"));
+        boolean isAuthorOrAdmin = authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equalsIgnoreCase("ROLE_AUTHOR") || authority.getAuthority().equalsIgnoreCase("ROLE_ADMIN"));
         boolean isOwner = email.equalsIgnoreCase(blog.getUser().getEmail());
-        if (blog.getBlogStatus() != BlogStatus.PUBLISHED && !(isAuthor && isOwner)) {
+        if (blog.getBlogStatus() != BlogStatus.PUBLISHED && !(isAuthorOrAdmin && isOwner)) {
             throw new AccessDeniedException("You are not allowed to view this blog");
         }
     }
