@@ -60,25 +60,25 @@ public class BlogController {
         blogService.deleteBlog(id);
         return ResponseEntity.noContent().build();
     }
-    @PreAuthorize("hasAnyRole('USER')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'AUTHOR', 'USER')")
     @PutMapping("/{id}/favourite")
     public ResponseEntity<BlogResponse> markFavBlogs(@PathVariable Long id){
         BlogResponse blog1 =blogService.markFavBlogs(id);
         return ResponseEntity.ok(blog1);
     }
-//    @PreAuthorize("hasAnyRole('USER')")
-//    @GetMapping("/favourites")
-//    public ResponseEntity<Page<BlogResponse>> favPagination (@RequestParam (defaultValue = "0") int page,@RequestParam (defaultValue = "2") int size){
-//        Pageable pageable = PageRequest.of(page,size);
-//        Page<BlogResponse> blogs = blogService.paginationGetFav(pageable);
-//        return ResponseEntity.ok(blogs);
-//    }
-//    @PreAuthorize("hasAnyRole('USER')")
-//    @PutMapping("/{id}/unfavourite")
-//    public ResponseEntity<BlogResponse> removeFromFav(@PathVariable Long id){
-//        BlogResponse blog = blogService.removeFromFav(id);
-//        return ResponseEntity.ok(blog);
-//    }
+    @PreAuthorize("hasAnyRole('ADMIN', 'AUTHOR', 'USER')")
+    @GetMapping("/favourites")
+    public ResponseEntity<Page<BlogResponse>> favPagination (@RequestParam (defaultValue = "0") int page,@RequestParam (defaultValue = "2") int size){
+        Pageable pageable = PageRequest.of(page,size);
+        Page<BlogResponse> blogs = blogService.paginationGetFav(pageable);
+        return ResponseEntity.ok(blogs);
+    }
+    @PreAuthorize("hasAnyRole('ADMIN', 'AUTHOR', 'USER')")
+    @PutMapping("/{id}/unfavourite")
+    public ResponseEntity<BlogResponse> removeFromFav(@PathVariable Long id){
+        BlogResponse blog = blogService.removeFromFav(id);
+        return ResponseEntity.ok(blog);
+    }
     @PreAuthorize("hasAnyRole('ADMIN','AUTHOR','USER')")
     @GetMapping("/search")
     public ResponseEntity<Page<BlogResponse>> searchBlogs(@RequestParam String keyword,@RequestParam (defaultValue = "0")int page, @RequestParam (defaultValue = "5") int size){

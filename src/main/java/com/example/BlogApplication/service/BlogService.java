@@ -14,8 +14,6 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.security.access.AccessDeniedException;
-
-import javax.swing.text.html.Option;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
@@ -206,6 +204,7 @@ public class BlogService {
         String email = authentication.getName();
         User user= userRepository.findByEmail(email).orElseThrow(()->new ResourceNotFoundException("User not found"));
         Blog blog =findById(id);
+        checkBlogVisibility(blog);
         if(favouriteRepository.existsByUser_IdAndBlog_Id(user.getId(), blog.getId())){
             return response(blog);
         }
@@ -225,11 +224,21 @@ public class BlogService {
         favouriteRepository.delete(favourite);
         return response(blog);
     }
-//
-//    public Page<BlogResponse> paginationGetFav (Pageable pageable){
-//        Page<Blog> blog = blogRepository.findByFavTrue(pageable);
-//        return blog.map(this::response);
-//    }
+
+    public Page<BlogResponse> paginationGetFav (Pageable pageable){
+        Authentication authentication =SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
+        User user= userRepository.findByEmail(email).orElseThrow(()->new ResourceNotFoundException("User not found"));
+        boolean isAuthorOrAdmin = authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equalsIgnoreCase("ROLE_AUTHOR") || authority.getAuthority().equalsIgnoreCase("ROLE_ADMIN"));
+        Page<Favourite> favourites ;
+        if(isAuthorOrAdmin){
+            favourites=favouriteRepository.findVisibleFavouritesForAuthor(user.getId(),BlogStatus.PUBLISHED,BlogStatus.DRAFT,email,pageable);
+        }
+        else {
+           favourites= favouriteRepository.findByUser_IdAndBlog_BlogStatus(user.getId(),BlogStatus.PUBLISHED,pageable);
+        }
+        return favourites.map(favourite -> response(favourite.getBlog()));    }
 
      public BlogResponse likeBlog(Long id){
         Blog blog = findById(id);
