@@ -2,6 +2,7 @@ package com.example.BlogApplication.repository;
 
 import com.example.BlogApplication.entity.Blog;
 import com.example.BlogApplication.entity.BlogStatus;
+import com.example.BlogApplication.entity.Favourite;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import org.springframework.data.domain.Page;
@@ -18,8 +19,6 @@ Long: its primary key
 public interface BlogRepository extends JpaRepository <Blog,Long>{
     @Query("select b from Blog b where (b.blogStatus = :published or (b.blogStatus = :draft and b.user.email = :email)) and (lower(b.title) like lower(concat('%', :keyword, '%')) or b.content like concat('%', :keyword, '%') or lower(b.user.name) like lower(concat('%', :keyword, '%')))")
     Page<Blog> searchVisibleBlogsForAuthor(@Param("published") BlogStatus published, @Param("draft") BlogStatus draft, @Param("email") String email, @Param("keyword") String keyword, Pageable pageable);
-    Page<Blog> findByFavTrue(Pageable pageable);
-    @Query("select b from Blog b where (b.blogStatus = :published or (b.blogStatus = :draft and b.user.email = :email)) and b.category.name = :categoryName")
     Page<Blog> findVisibleBlogsByCategory(@Param("published") BlogStatus published, @Param("draft") BlogStatus draft, @Param("email") String email, @Param("categoryName") String categoryName, Pageable pageable);
     Page<Blog> findByCategoryNameAndBlogStatus(String categoryName, BlogStatus blogStatus, Pageable pageable);
     boolean existsByCategory_Id(Long categoryId);

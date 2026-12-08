@@ -5,10 +5,7 @@ import com.example.BlogApplication.dto.BlogResponse;
 import com.example.BlogApplication.dto.TagResponse;
 import com.example.BlogApplication.entity.*;
 import com.example.BlogApplication.exception.ResourceNotFoundException;
-import com.example.BlogApplication.repository.BlogRepository;
-import com.example.BlogApplication.repository.CategoryRepository;
-import com.example.BlogApplication.repository.TagRepository;
-import com.example.BlogApplication.repository.UserRepository;
+import com.example.BlogApplication.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.data.domain.Page;
@@ -16,7 +13,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
-import org.springframework.security.access.AccessDeniedException;import java.util.HashSet;
+import org.springframework.security.access.AccessDeniedException;
+
+import javax.swing.text.html.Option;
+import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -29,6 +30,7 @@ public class BlogService {
     private final TagRepository tagRepository;
     private final ModelMapper mapper;
     private final UserRepository userRepository;
+    private final FavouriteRepository favouriteRepository;
 
     private Blog findById(Long id){
        return blogRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Blog not found: " + id));
@@ -52,11 +54,29 @@ public class BlogService {
         if(tagId==null){
             return tags;
         }
-
         for(Long id : tagId){
             tags.add(tagRepository.findById(id).orElseThrow(()->new ResourceNotFoundException("Tag not found: "+id)));
         }
        return tags;
+    }
+    private void checkBlogOwner(Blog blog) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
+        if(!email.equalsIgnoreCase(blog.getUser().getEmail())){
+            throw new AccessDeniedException("You can only manage your own blogs");
+
+        }
+    }
+    public BlogResponse response (Blog blog){
+        BlogResponse blogResponse = mapper.map(blog,BlogResponse.class);
+        blogResponse.setCategory(blog.getCategory().getName());
+        blogResponse.setAuthor(blog.getUser().getName());
+        blogResponse.setTags(blog.getTags()
+                .stream()
+                .map(tag -> mapper.map(tag,TagResponse.class))
+                .collect(Collectors.toSet()
+                ));
+        return blogResponse;
     }
 
     public BlogResponse createBlog(BlogRequest request){
@@ -124,46 +144,6 @@ public class BlogService {
         checkBlogOwner(blog);
         blogRepository.delete(blog);
     }
-    public BlogResponse markFavBlogs (Long id){
-        Blog blog = findById(id);
-        blog.setFav(true);
-        Blog blog1 = blogRepository.save(blog);
-        return response(blog1);
-    }
-    public BlogResponse removeFromFav(Long id){
-        Blog blog = findById(id);
-        blog.setFav(false);
-        Blog blog1 = blogRepository.save(blog);
-        return response(blog1);
-    }
-    public Page<BlogResponse> searchBlogs (String keyword,Pageable pageable) {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        String email = authentication.getName();
-        boolean isAuthorOrAdmin = authentication.getAuthorities().stream()
-                .anyMatch(authority -> authority.getAuthority().equalsIgnoreCase("ROLE_AUTHOR") || authority.getAuthority().equalsIgnoreCase("ROLE_ADMIN"));
-        Page<Blog> blog;
-        if(isAuthorOrAdmin){
-            blog=blogRepository.searchVisibleBlogsForAuthor(BlogStatus.PUBLISHED,BlogStatus.DRAFT,email,keyword,pageable);
-        }else {
-            blog = blogRepository.searchPublishedBlogs(BlogStatus.PUBLISHED,keyword,pageable);
-        }
-        return blog.map(this::response) ;
-    }
-    public Page<BlogResponse> paginationGetFav (Pageable pageable){
-        Page<Blog> blog = blogRepository.findByFavTrue(pageable);
-        return blog.map(this::response);
-    }
-    public BlogResponse response (Blog blog){
-        BlogResponse blogResponse = mapper.map(blog,BlogResponse.class);
-        blogResponse.setCategory(blog.getCategory().getName());
-        blogResponse.setAuthor(blog.getUser().getName());
-        blogResponse.setTags(blog.getTags()
-                        .stream()
-                        .map(tag -> mapper.map(tag,TagResponse.class))
-                        .collect(Collectors.toSet()
-                        ));
-        return blogResponse;
-    }
     public Page<BlogResponse> getByCategory(String name,Pageable pageable){
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String email = authentication.getName();
@@ -177,37 +157,22 @@ public class BlogService {
         }
         return blog.map(this::response);
     }
-     public Page<BlogResponse> getByStatus(BlogStatus blogStatus,Pageable pageable){
-         Authentication authentication=SecurityContextHolder.getContext().getAuthentication();
-         String email = authentication.getName();
-         boolean isAuthorOrAdmin = authentication.getAuthorities().stream()
-                 .anyMatch(authority -> authority.getAuthority().equalsIgnoreCase("ROLE_AUTHOR") || authority.getAuthority().equalsIgnoreCase("ROLE_ADMIN"));
-         Page<Blog> blog ;
-         if (blogStatus.equals(BlogStatus.PUBLISHED)) {
-             blog = blogRepository.findByBlogStatus(blogStatus,pageable);
-         }
-         else if (blogStatus.equals(BlogStatus.DRAFT)&& isAuthorOrAdmin) {
-             blog=blogRepository.findByBlogStatusAndUser_Email(blogStatus,email,pageable);
-         }
-         else {
-             blog=Page.empty(pageable);
-         }
-        return blog.map(this::response);
-     }
-     public BlogResponse likeBlog(Long id){
-        Blog blog = findById(id);
-        blog.setLikes(blog.getLikes()+1);
-        Blog blog1 = blogRepository.save(blog);
-        return response(blog1);
-     }
-    public BlogResponse unlikeBlog(Long id){
-        Blog blog = findById(id);
-        if(blog.getLikes()>0){
-            blog.setLikes(blog.getLikes()-1);
+    public Page<BlogResponse> getByStatus(BlogStatus blogStatus,Pageable pageable){
+        Authentication authentication=SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
+        boolean isAuthorOrAdmin = authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equalsIgnoreCase("ROLE_AUTHOR") || authority.getAuthority().equalsIgnoreCase("ROLE_ADMIN"));
+        Page<Blog> blog ;
+        if (blogStatus.equals(BlogStatus.PUBLISHED)) {
+            blog = blogRepository.findByBlogStatus(blogStatus,pageable);
         }
-
-        Blog blog1 = blogRepository.save(blog);
-        return response(blog1);
+        else if (blogStatus.equals(BlogStatus.DRAFT)&& isAuthorOrAdmin) {
+            blog=blogRepository.findByBlogStatusAndUser_Email(blogStatus,email,pageable);
+        }
+        else {
+            blog=Page.empty(pageable);
+        }
+        return blog.map(this::response);
     }
     public Page<BlogResponse> getByTag(String tagName,Pageable pageable){
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -222,13 +187,64 @@ public class BlogService {
         }
         return blog.map(this::response);
     }
-    private void checkBlogOwner(Blog blog) {
+    public Page<BlogResponse> searchBlogs (String keyword,Pageable pageable) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String email = authentication.getName();
-        if(!email.equalsIgnoreCase(blog.getUser().getEmail())){
-                throw new AccessDeniedException("You can only manage your own blogs");
-
+        boolean isAuthorOrAdmin = authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equalsIgnoreCase("ROLE_AUTHOR") || authority.getAuthority().equalsIgnoreCase("ROLE_ADMIN"));
+        Page<Blog> blog;
+        if(isAuthorOrAdmin){
+            blog=blogRepository.searchVisibleBlogsForAuthor(BlogStatus.PUBLISHED,BlogStatus.DRAFT,email,keyword,pageable);
+        }else {
+            blog = blogRepository.searchPublishedBlogs(BlogStatus.PUBLISHED,keyword,pageable);
         }
+        return blog.map(this::response) ;
+    }
+
+    public BlogResponse markFavBlogs (Long id){
+        Authentication authentication =SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
+        User user= userRepository.findByEmail(email).orElseThrow(()->new ResourceNotFoundException("User not found"));
+        Blog blog =findById(id);
+        if(favouriteRepository.existsByUser_IdAndBlog_Id(user.getId(), blog.getId())){
+            return response(blog);
+        }
+        Favourite favourite = new Favourite();
+        favourite.setUser(user);
+        favourite.setBlog(blog);
+        favouriteRepository.save(favourite);
+        return response(blog);
+    }
+    public BlogResponse removeFromFav(Long id){
+        Authentication authentication =SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
+        User user= userRepository.findByEmail(email).orElseThrow(()->new ResourceNotFoundException("User not found"));
+        Blog blog =findById(id);
+        Optional<Favourite> fav =favouriteRepository.findByUser_IdAndBlog_Id(user.getId(), blog.getId());
+        Favourite favourite = fav.orElseThrow(()->new ResourceNotFoundException("Favourite not found"));
+        favouriteRepository.delete(favourite);
+        return response(blog);
+    }
+//
+//    public Page<BlogResponse> paginationGetFav (Pageable pageable){
+//        Page<Blog> blog = blogRepository.findByFavTrue(pageable);
+//        return blog.map(this::response);
+//    }
+
+     public BlogResponse likeBlog(Long id){
+        Blog blog = findById(id);
+        blog.setLikes(blog.getLikes()+1);
+        Blog blog1 = blogRepository.save(blog);
+        return response(blog1);
+     }
+    public BlogResponse unlikeBlog(Long id){
+        Blog blog = findById(id);
+        if(blog.getLikes()>0){
+            blog.setLikes(blog.getLikes()-1);
+        }
+
+        Blog blog1 = blogRepository.save(blog);
+        return response(blog1);
     }
 
 }
