@@ -22,6 +22,7 @@ public interface BlogRepository extends JpaRepository <Blog,Long>{
     Page<Blog> findByCategoryNameAndBlogStatus(String categoryName, BlogStatus blogStatus, Pageable pageable);
     boolean existsByCategory_Id(Long categoryId);
     Page<Blog> findByBlogStatus(BlogStatus blogStatus,Pageable pageable);
+    Page<Blog> findByBlogStatusAndUser_Email(BlogStatus blogStatus, String email, Pageable pageable);
     boolean existsByTags_Id(Long tagId);
     Page<Blog> findByTags_Name(String tagName,Pageable pageable);
     @Query("select b from Blog b where b.blogStatus=:published or (b.blogStatus=:draft and b.user.email=:email)")

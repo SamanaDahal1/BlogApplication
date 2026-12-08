@@ -178,7 +178,20 @@ public class BlogService {
         return blog.map(this::response);
     }
      public Page<BlogResponse> getByStatus(BlogStatus blogStatus,Pageable pageable){
-        Page<Blog> blog = blogRepository.findByBlogStatus(blogStatus,pageable);
+         Authentication authentication=SecurityContextHolder.getContext().getAuthentication();
+         String email = authentication.getName();
+         boolean isAuthorOrAdmin = authentication.getAuthorities().stream()
+                 .anyMatch(authority -> authority.getAuthority().equalsIgnoreCase("ROLE_AUTHOR") || authority.getAuthority().equalsIgnoreCase("ROLE_ADMIN"));
+         Page<Blog> blog ;
+         if (blogStatus.equals(BlogStatus.PUBLISHED)) {
+             blog = blogRepository.findByBlogStatus(blogStatus,pageable);
+         }
+         else if (blogStatus.equals(BlogStatus.DRAFT)&& isAuthorOrAdmin) {
+             blog=blogRepository.findByBlogStatusAndUser_Email(blogStatus,email,pageable);
+         }
+         else {
+             blog=Page.empty(pageable);
+         }
         return blog.map(this::response);
      }
      public BlogResponse likeBlog(Long id){
