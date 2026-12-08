@@ -39,7 +39,7 @@ public class BlogController {
         }
         Sort sort1 = Sort.by(Sort.Direction.valueOf(direction.toUpperCase()),sort);
         Pageable pageable = PageRequest.of(page, size,sort1);
-        Page<BlogResponse> blogs = blogService.getALlBlogsSort(pageable);
+        Page<BlogResponse> blogs = blogService.getALLBlogsSort(pageable);
         return ResponseEntity.ok(blogs);
     }
     @PreAuthorize("hasAnyRole('ADMIN','AUTHOR','USER')")

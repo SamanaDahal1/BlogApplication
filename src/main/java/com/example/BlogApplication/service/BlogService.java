@@ -68,8 +68,17 @@ public class BlogService {
         Blog blog1 = blogRepository.save(blog);
         return response(blog1);
     }
-    public Page<BlogResponse> getALlBlogsSort(Pageable pageable){
-        Page<Blog> blog = blogRepository.findAll(pageable);
+    public Page<BlogResponse> getALLBlogsSort(Pageable pageable){
+        Authentication authentication= SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
+        boolean isAuthor = authentication.getAuthorities().stream()
+                .anyMatch(authority->authority.getAuthority().equalsIgnoreCase("ROLE_AUTHOR"));
+        Page<Blog> blog ;
+        if(isAuthor){
+            blog=blogRepository.findVisibleBlogsForAuthor(BlogStatus.PUBLISHED,BlogStatus.DRAFT,email,pageable);
+        }else {
+            blog = blogRepository.findByBlogStatus(BlogStatus.PUBLISHED,pageable);
+        }
         return blog.map(this::response);
     }
 

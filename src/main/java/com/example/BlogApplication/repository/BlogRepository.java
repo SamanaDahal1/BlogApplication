@@ -5,6 +5,9 @@ import com.example.BlogApplication.entity.BlogStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
 /*
 Generic type
 Blog: which table should repository manage
@@ -18,5 +21,8 @@ public interface BlogRepository extends JpaRepository <Blog,Long>{
     Page<Blog> findByBlogStatus(BlogStatus blogStatus,Pageable pageable);
     boolean existsByTags_Id(Long tagId);
     Page<Blog> findByTags_Name(String tagName,Pageable pageable);
+    @Query("select b from Blog b where b.blogStatus=:published or (b.blogStatus=:draft and b.user.email=:email)")
+    Page<Blog> findVisibleBlogsForAuthor(@Param("published")BlogStatus published,@Param("draft")BlogStatus draft ,@Param("email") String email,
+                                         Pageable pageable);
 
 }
