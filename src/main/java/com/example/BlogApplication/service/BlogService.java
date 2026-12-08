@@ -136,8 +136,17 @@ public class BlogService {
         Blog blog1 = blogRepository.save(blog);
         return response(blog1);
     }
-    public Page<BlogResponse> searchBlogs (String keyword,Pageable pageable){
-        Page<Blog> blog= blogRepository.findByTitleContainingIgnoreCaseOrContentContainingIgnoreCaseOrUser_NameContainingIgnoreCase(keyword,keyword,keyword,pageable);
+    public Page<BlogResponse> searchBlogs (String keyword,Pageable pageable) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
+        boolean isAuthor = authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equalsIgnoreCase("ROLE_AUTHOR"));
+        Page<Blog> blog;
+        if(isAuthor){
+            blog=blogRepository.searchVisibleBlogsForAuthor(BlogStatus.PUBLISHED,BlogStatus.DRAFT,email,keyword,pageable);
+        }else {
+            blog = blogRepository.searchPublishedBlogs(BlogStatus.PUBLISHED,keyword,pageable);
+        }
         return blog.map(this::response) ;
     }
     public Page<BlogResponse> paginationGetFav (Pageable pageable){
