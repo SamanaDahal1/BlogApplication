@@ -20,6 +20,7 @@ public class BlogResponse {
     private String author;
     private LocalDateTime createdAt;
     private boolean fav = false;
+    private Long favCount;
     private String category;
     private Long views;
     private BlogStatus blogStatus;

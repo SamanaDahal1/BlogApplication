@@ -69,11 +69,17 @@ public class BlogService {
         BlogResponse blogResponse = mapper.map(blog,BlogResponse.class);
         blogResponse.setCategory(blog.getCategory().getName());
         blogResponse.setAuthor(blog.getUser().getName());
+        blogResponse.setFavCount(favouriteRepository.countByBlog_Id(blog.getId()));
         blogResponse.setTags(blog.getTags()
                 .stream()
                 .map(tag -> mapper.map(tag,TagResponse.class))
                 .collect(Collectors.toSet()
                 ));
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
+        User user = userRepository.findByEmail(email).orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        boolean isFav = favouriteRepository.existsByUser_IdAndBlog_Id(user.getId(), blog.getId());
+        blogResponse.setFav(isFav);
         return blogResponse;
     }
 
