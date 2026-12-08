@@ -210,8 +210,17 @@ public class BlogService {
         return response(blog1);
     }
     public Page<BlogResponse> getByTag(String tagName,Pageable pageable){
-        Page<Blog> tag = blogRepository.findByTags_Name(tagName,pageable);
-        return tag.map(this::response);
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
+        boolean isAuthorOrAdmin = authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equalsIgnoreCase("ROLE_AUTHOR") || authority.getAuthority().equalsIgnoreCase("ROLE_ADMIN"));
+        Page<Blog> blog;
+        if(isAuthorOrAdmin){
+            blog=blogRepository.findVisibleBlogsByTag(BlogStatus.PUBLISHED,BlogStatus.DRAFT,email,tagName,pageable);
+        }else {
+            blog = blogRepository.findByTags_NameAndBlogStatus(tagName,BlogStatus.PUBLISHED,pageable);
+        }
+        return blog.map(this::response);
     }
     private void checkBlogOwner(Blog blog) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
