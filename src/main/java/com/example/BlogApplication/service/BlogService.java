@@ -33,6 +33,16 @@ public class BlogService {
     private Blog findById(Long id){
        return blogRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Blog not found: " + id));
     }
+    private void checkBlogVisibility(Blog blog) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
+        boolean isAuthor = authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equalsIgnoreCase("ROLE_AUTHOR"));
+        boolean isOwner = email.equalsIgnoreCase(blog.getUser().getEmail());
+        if (blog.getBlogStatus() != BlogStatus.PUBLISHED && !(isAuthor && isOwner)) {
+            throw new AccessDeniedException("You are not allowed to view this blog");
+        }
+    }
     private Category getCategoriesName (String name){
         return categoryRepository.findByName(name).orElseThrow(()->new ResourceNotFoundException("Category not found: "+ name));
     }
@@ -83,10 +93,10 @@ public class BlogService {
     }
 
     public BlogResponse getBlogById(Long id)  {
-        Blog blog = findById(id);
+        Blog blog=findById(id);
+        checkBlogVisibility(blog);
         blog.setViews(blog.getViews()+1);
-        Blog blog1 = blogRepository.save(blog);
-
+        Blog blog1= blogRepository.save(blog);
         return  response(blog1);
     }
     public BlogResponse updateBlog(Long id ,BlogRequest blogRequest)  {
