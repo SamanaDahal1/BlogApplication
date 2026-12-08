@@ -81,10 +81,10 @@ public class BlogService {
     public Page<BlogResponse> getALLBlogsSort(Pageable pageable){
         Authentication authentication= SecurityContextHolder.getContext().getAuthentication();
         String email = authentication.getName();
-        boolean isAuthor = authentication.getAuthorities().stream()
-                .anyMatch(authority->authority.getAuthority().equalsIgnoreCase("ROLE_AUTHOR"));
+        boolean isAuthorOrAdmin = authentication.getAuthorities().stream()
+                .anyMatch(authority->authority.getAuthority().equalsIgnoreCase("ROLE_AUTHOR")||authority.getAuthority().equalsIgnoreCase("ROLE_ADMIN"));
         Page<Blog> blog ;
-        if(isAuthor){
+        if(isAuthorOrAdmin){
             blog=blogRepository.findVisibleBlogsForAuthor(BlogStatus.PUBLISHED,BlogStatus.DRAFT,email,pageable);
         }else {
             blog = blogRepository.findByBlogStatus(BlogStatus.PUBLISHED,pageable);
