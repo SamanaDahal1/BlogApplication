@@ -39,9 +39,12 @@ public class BlogService {
 
     private Set<Tag> getTag(Set<Long> tagId){
         Set<Tag> tags = new HashSet<>();
-        for(Long id : tagId){
-            tags.add(tagRepository.findById(id).orElseThrow(()->new ResourceNotFoundException("Tag not found: "+tagId)));
+        if(tagId==null){
+            return tags;
+        }
 
+        for(Long id : tagId){
+            tags.add(tagRepository.findById(id).orElseThrow(()->new ResourceNotFoundException("Tag not found: "+id)));
         }
        return tags;
     }
@@ -155,8 +158,8 @@ public class BlogService {
         return tag.map(this::response);
     }
     private void checkBlogOwner(Blog blog) {
-        String email = SecurityContextHolder.getContext().getAuthentication().getName();
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
         boolean isAdmin=authentication.getAuthorities().stream()
                 .anyMatch(authority->authority.getAuthority().equalsIgnoreCase("ROLE_ADMIN"));
         if(!isAdmin && !email.equalsIgnoreCase(blog.getUser().getEmail())){
@@ -164,6 +167,5 @@ public class BlogService {
 
         }
     }
-
 
 }
