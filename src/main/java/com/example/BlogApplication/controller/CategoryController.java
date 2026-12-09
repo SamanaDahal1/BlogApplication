@@ -12,6 +12,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -19,11 +20,13 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class CategoryController {
     private final CategoryService categoryService;
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<CategoryResponse> createCategory(@Valid @RequestBody CategoryRequest categoryRequest){
         CategoryResponse categoryResponse = categoryService.createCategory(categoryRequest);
         return ResponseEntity.status(HttpStatus.CREATED).body(categoryResponse);
     }
+    @PreAuthorize("hasAnyRole('ADMIN','AUTHOR','USER')")
     @GetMapping
     public ResponseEntity<Page<CategoryResponse>> getCategoryPaginationList(@RequestParam (defaultValue = "0")int page, @RequestParam (defaultValue = "5") int size ,@RequestParam (defaultValue = "name") String sort, @RequestParam(defaultValue = "DESC") String direction){
         if(!direction.equalsIgnoreCase("ASC")&&(!direction.equalsIgnoreCase("DESC"))){
@@ -37,12 +40,13 @@ public class CategoryController {
         Page<CategoryResponse> cat= categoryService.getAllCategories(pageable);
         return ResponseEntity.ok(cat);
     }
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<CategoryResponse> updateCategory(@PathVariable Long id,@Valid @RequestBody CategoryRequest request){
         CategoryResponse cat = categoryService.updateCategory(id,request);
         return ResponseEntity.ok(cat);
     }
-
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCat(@PathVariable Long id){
         categoryService.deleteCategory(id);
