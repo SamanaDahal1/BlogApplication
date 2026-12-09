@@ -11,6 +11,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -18,11 +19,13 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class TagController {
     private final TagService tagService;
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
     public ResponseEntity<TagResponse> createTag (@Valid @RequestBody TagRequest request){
         TagResponse response =tagService.createTag(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
+    @PreAuthorize("hasAnyRole('ADMIN','AUTHOR','USER')")
     @GetMapping
     public ResponseEntity<Page<TagResponse>> getAllTags(@RequestParam(defaultValue = "0")int page, @RequestParam (defaultValue = "5") int size , @RequestParam (defaultValue = "name") String sort, @RequestParam(defaultValue = "DESC") String direction){
         if(!direction.equalsIgnoreCase("ASC")&&(!direction.equalsIgnoreCase("DESC"))){
@@ -36,11 +39,13 @@ public class TagController {
         Page<TagResponse> tag= tagService.getAllTags(pageable);
         return ResponseEntity.ok(tag);
     }
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<TagResponse> updateTag(@PathVariable Long id,@Valid @RequestBody TagRequest request){
         TagResponse tag = tagService.updateTag(id,request);
         return ResponseEntity.ok(tag);
     }
+    @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteTag(@PathVariable Long id){
         tagService.deleteTag(id);
