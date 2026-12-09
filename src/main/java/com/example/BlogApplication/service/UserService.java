@@ -54,5 +54,4 @@ public class UserService {
         User user1= repository.save(user);
         return response(user1);
     }
-
 }

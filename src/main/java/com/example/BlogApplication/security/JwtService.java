@@ -1,5 +1,6 @@
 package com.example.BlogApplication.security;
 
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
@@ -43,16 +44,20 @@ public class JwtService {
                     .getPayload()
                     .getSubject();
         }
-        public boolean valid (String token, UserDetails user) {
-            String email = extractEmail(token);
-            Date expiration = Jwts.parser()
-                    .verifyWith((SecretKey) getSignKey())
-                    .build()
-                    .parseSignedClaims(token)
-                    .getPayload()
-                    .getExpiration();
-            boolean emailMatch = user.getUsername().equalsIgnoreCase(email);
-            boolean notExpired = expiration.after(new Date());
-            return emailMatch && notExpired;
-        }
+    public boolean valid(String token, UserDetails user) {
+
+        Claims claims = Jwts.parser()
+                .verifyWith((SecretKey) getSignKey())
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+
+        String email = claims.getSubject();
+        Date expiration = claims.getExpiration();
+
+        boolean emailMatch = user.getUsername().equalsIgnoreCase(email);
+        boolean notExpired = expiration.after(new Date());
+
+        return emailMatch && notExpired;
+    }
 }

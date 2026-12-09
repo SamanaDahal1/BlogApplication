@@ -17,7 +17,7 @@ public class UserController {
         this.userService = userService;
     }
 
-    @PreAuthorize("hasAnyRole('ADMIN')")
+    @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}/role")
     public ResponseEntity<RegisterResponse> updateRole(@PathVariable  Long id, @Valid @RequestBody RoleUpdateRequest request){
         RegisterResponse response=userService.updateUserRole(id,request);
