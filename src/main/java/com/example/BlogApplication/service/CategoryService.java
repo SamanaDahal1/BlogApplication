@@ -14,13 +14,15 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.UUID;
+
 @Service
 @RequiredArgsConstructor
 public class CategoryService {
     private final CategoryRepository categoryRepository;
     private final BlogRepository blogRepository;
     private final ModelMapper mapper;
-    private Category getById(Long id){
+    private Category getById(UUID id){
        return categoryRepository.findById(id).orElseThrow(()->new ResourceNotFoundException("Category not Found"+id));
     }
     public CategoryResponse createCategory(CategoryRequest request){
@@ -36,7 +38,7 @@ public class CategoryService {
         Page<Category> cat = categoryRepository.findAll(pageable);
         return cat.map(this::response);
     }
-    public CategoryResponse updateCategory(Long id,CategoryRequest request){
+    public CategoryResponse updateCategory(UUID id,CategoryRequest request){
         Category category = getById(id);
         if(!category.getName().equalsIgnoreCase(request.getName())&& categoryRepository.existsByName(request.getName())){
             throw new DuplicateNameException("category already exists");
@@ -45,7 +47,7 @@ public class CategoryService {
         Category category1 = categoryRepository.save(category);
         return response(category1);
     }
-    public void deleteCategory (Long id){
+    public void deleteCategory (UUID id){
         Category category = getById(id);
         if (blogRepository.existsByCategory_Id(id)) {
             throw new CategoryInUseException("Cannot delete category because it is assigned to blogs");

@@ -9,12 +9,13 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.Optional;
+import java.util.UUID;
 
-public interface FavouriteRepository extends JpaRepository<Favourite,Long> {
-    boolean existsByUser_IdAndBlog_Id(Long userId, Long blogId);
-    Optional<Favourite> findByUser_IdAndBlog_Id(Long userId, Long blogId);
+public interface FavouriteRepository extends JpaRepository<Favourite,UUID> {
+    boolean existsByUser_IdAndBlog_Id(UUID userId, UUID blogId);
+    Optional<Favourite> findByUser_IdAndBlog_Id(UUID userId, UUID blogId);
     @Query("select f from Favourite f where f.user.id = :userId and (f.blog.blogStatus = :published or (f.blog.blogStatus = :draft and f.blog.user.email = :email))")
-    Page<Favourite> findVisibleFavouritesForAuthor(@Param("userId") Long userId, @Param("published") BlogStatus published, @Param("draft") BlogStatus draft, @Param("email") String email, Pageable pageable);
-    Page<Favourite> findByUser_IdAndBlog_BlogStatus(Long userId, BlogStatus blogStatus, Pageable pageable);
-    long countByBlog_Id(Long blogId);
+    Page<Favourite> findVisibleFavouritesForAuthor(@Param("userId") UUID userId, @Param("published") BlogStatus published, @Param("draft") BlogStatus draft, @Param("email") String email, Pageable pageable);
+    Page<Favourite> findByUser_IdAndBlog_BlogStatus(UUID userId, BlogStatus blogStatus, Pageable pageable);
+    long countByBlog_Id(UUID blogId);
 }

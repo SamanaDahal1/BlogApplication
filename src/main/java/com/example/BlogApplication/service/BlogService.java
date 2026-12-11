@@ -17,6 +17,7 @@ import org.springframework.security.access.AccessDeniedException;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 
@@ -31,7 +32,7 @@ public class BlogService {
     private final FavouriteRepository favouriteRepository;
     private final BlogLikeRepository blogLikeRepository;
 
-    private Blog findById(Long id){
+    private Blog findById(UUID id){
        return blogRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Blog not found: " + id));
     }
     private void checkBlogVisibility(Blog blog) {
@@ -48,12 +49,12 @@ public class BlogService {
         return categoryRepository.findByName(name).orElseThrow(()->new ResourceNotFoundException("Category not found: "+ name));
     }
 
-    private Set<Tag> getTag(Set<Long> tagId){
+    private Set<Tag> getTag(Set<UUID> tagId){
         Set<Tag> tags = new HashSet<>();
         if(tagId==null){
             return tags;
         }
-        for(Long id : tagId){
+        for(UUID id : tagId){
             tags.add(tagRepository.findById(id).orElseThrow(()->new ResourceNotFoundException("Tag not found: "+id)));
         }
        return tags;
@@ -120,7 +121,7 @@ public class BlogService {
         return blog.map(this::response);
     }
 
-    public BlogResponse getBlogById(Long id)  {
+    public BlogResponse getBlogById(UUID id)  {
         Blog blog=findById(id);
         checkBlogVisibility(blog);
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
@@ -133,7 +134,7 @@ public class BlogService {
         blog1= blogRepository.save(blog);
         return  response(blog1);
     }
-    public BlogResponse updateBlog(Long id ,BlogRequest blogRequest)  {
+    public BlogResponse updateBlog(UUID id ,BlogRequest blogRequest)  {
         Blog blog = findById(id);
        checkBlogOwner(blog);
         blog.setTitle(blogRequest.getTitle());
@@ -147,7 +148,7 @@ public class BlogService {
         Blog blog1 = blogRepository.save(blog);
         return response(blog1);
     }
-    public void deleteBlog(Long id) {
+    public void deleteBlog(UUID id) {
         Blog blog = findById(id);
         checkBlogOwner(blog);
         blogRepository.delete(blog);
@@ -209,7 +210,7 @@ public class BlogService {
         return blog.map(this::response) ;
     }
 
-    public BlogResponse markFavBlogs (Long id){
+    public BlogResponse markFavBlogs (UUID id){
         Authentication authentication =SecurityContextHolder.getContext().getAuthentication();
         String email = authentication.getName();
         User user= userRepository.findByEmail(email).orElseThrow(()->new ResourceNotFoundException("User not found"));
@@ -224,7 +225,7 @@ public class BlogService {
         favouriteRepository.save(favourite);
         return response(blog);
     }
-    public BlogResponse removeFromFav(Long id){
+    public BlogResponse removeFromFav(UUID id){
         Authentication authentication =SecurityContextHolder.getContext().getAuthentication();
         String email = authentication.getName();
         User user= userRepository.findByEmail(email).orElseThrow(()->new ResourceNotFoundException("User not found"));
@@ -250,7 +251,7 @@ public class BlogService {
         }
         return favourites.map(favourite -> response(favourite.getBlog()));    }
 
-     public BlogResponse likeBlog(Long id){
+     public BlogResponse likeBlog(UUID id){
         Authentication authentication =SecurityContextHolder.getContext().getAuthentication();
         String email = authentication.getName();
         User user= userRepository.findByEmail(email).orElseThrow(()->new ResourceNotFoundException("User not found"));
@@ -265,7 +266,7 @@ public class BlogService {
         }
         return response(blog);
      }
-    public BlogResponse unlikeBlog(Long id){
+    public BlogResponse unlikeBlog(UUID id){
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String email = authentication.getName();
         User user= userRepository.findByEmail(email).orElseThrow(()->new ResourceNotFoundException("User not found"));

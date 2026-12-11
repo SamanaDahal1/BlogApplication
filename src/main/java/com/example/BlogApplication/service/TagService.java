@@ -14,6 +14,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.UUID;
+
 
 @Service
 @RequiredArgsConstructor
@@ -21,7 +23,7 @@ public class TagService {
     private final BlogRepository blogRepository;
     private final TagRepository tagRepository;
     private final ModelMapper mapper;
-    private Tag tag(Long id){
+    private Tag tag(UUID id){
         return tagRepository.findById(id).orElseThrow(()-> new ResourceNotFoundException("Tag not found: "+id));
     }
     private TagResponse response(Tag tag) {
@@ -40,7 +42,7 @@ public class TagService {
         Page<Tag> tagPage = tagRepository.findAll(pageable);
         return tagPage.map(this::response);
     }
-    public TagResponse updateTag(Long id,TagRequest request){
+    public TagResponse updateTag(UUID id,TagRequest request){
         Tag tag = tag(id);
         if(!tag.getName().equalsIgnoreCase(request.getName())&& tagRepository.existsByName(request.getName())){
             throw new DuplicateNameException("tag already exists");
@@ -49,7 +51,7 @@ public class TagService {
         Tag tags= tagRepository.save(tag);
         return response(tags);
     }
-    public void deleteTag(Long id){
+    public void deleteTag(UUID id){
         Tag tag = tag(id);
         if (blogRepository.existsByTags_Id(id)) {
             throw new TagsInUseException("Cannot delete tag because it is assigned to blogs");

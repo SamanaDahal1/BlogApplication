@@ -8,6 +8,7 @@ import lombok.Setter;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 
 @Getter
 @Setter
@@ -19,5 +20,5 @@ public class BlogRequest {
     private String content;
     private String category;
     private BlogStatus blogStatus;
-    private Set<Long> tagIds = new HashSet<>();
+    private Set<UUID> tagIds = new HashSet<>();
 }

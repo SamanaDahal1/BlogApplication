@@ -13,6 +13,8 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.util.UUID;
+
 
 @Service
 @RequiredArgsConstructor
@@ -58,7 +60,7 @@ public class UserService {
         loginResponse.setToken(token);
         return loginResponse;
     }
-    public RegisterResponse updateUserRole(Long id, RoleUpdateRequest request){
+    public RegisterResponse updateUserRole(UUID id, RoleUpdateRequest request){
         User user = repository.findById(id).orElseThrow(()->new ResourceNotFoundException("Id not found: "+id));
         if (request.getRole()==(Role.ADMIN)) {
             throw new IllegalArgumentException("Cannot assign ADMIN role through this API");

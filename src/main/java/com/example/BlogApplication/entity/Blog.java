@@ -9,6 +9,7 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 
 @Entity
 @Table(name="blogs")
@@ -16,21 +17,26 @@ import java.util.Set;
 @Setter
 public class Blog {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "id")
-    private Long id;
+    private UUID id;
+
     @NotBlank
     @Size(max=150)
     @Column(name="title")
     private String title;
+
     @NotBlank
     @Column(name="content")
     private String content;
+
     @ManyToOne
     @JoinColumn(name = "user_id",nullable = false)
     private User user;
+
     @Column(name = "createdAt")
     private LocalDateTime createdAt;
+
     @PrePersist
     void setCreatedAtBeforeInsert() {
         this.setCreatedAt(LocalDateTime.now());
@@ -38,11 +44,14 @@ public class Blog {
     @ManyToOne
     @JoinColumn(name = "category_id")
     private Category category;
+
     @Column(name = "views")
     private Long views = 0L;
+
     @Enumerated(EnumType.STRING)
     @Column(name="status")
     private BlogStatus blogStatus = BlogStatus.DRAFT;
+
     @ManyToMany
     @JoinTable(name ="blog_tags",joinColumns = @JoinColumn(name = "blog_id"),inverseJoinColumns = @JoinColumn(name = "tag_id"))
     private Set<Tag> tags = new HashSet<>();

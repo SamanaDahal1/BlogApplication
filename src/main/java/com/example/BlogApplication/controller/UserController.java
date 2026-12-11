@@ -8,6 +8,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
+
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
@@ -19,7 +21,7 @@ public class UserController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}/role")
-    public ResponseEntity<RegisterResponse> updateRole(@PathVariable  Long id, @Valid @RequestBody RoleUpdateRequest request){
+    public ResponseEntity<RegisterResponse> updateRole(@PathVariable UUID id, @Valid @RequestBody RoleUpdateRequest request){
         RegisterResponse response=userService.updateUserRole(id,request);
         return ResponseEntity.ok(response);
     }

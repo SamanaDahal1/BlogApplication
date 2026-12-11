@@ -4,10 +4,12 @@ import com.example.BlogApplication.entity.Role;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.UUID;
+
 @Getter
 @Setter
 public class LoginResponse {
-    private Long id;
+    private UUID id;
     private String name;
     private String email;
     private Role role;

@@ -14,6 +14,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
+
 @RestController
 @RequestMapping("/api/tags")
 @RequiredArgsConstructor
@@ -41,13 +43,13 @@ public class TagController {
     }
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
-    public ResponseEntity<TagResponse> updateTag(@PathVariable Long id,@Valid @RequestBody TagRequest request){
+    public ResponseEntity<TagResponse> updateTag(@PathVariable UUID id, @Valid @RequestBody TagRequest request){
         TagResponse tag = tagService.updateTag(id,request);
         return ResponseEntity.ok(tag);
     }
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTag(@PathVariable Long id){
+    public ResponseEntity<Void> deleteTag(@PathVariable UUID id){
         tagService.deleteTag(id);
         return ResponseEntity.noContent().build();
     }

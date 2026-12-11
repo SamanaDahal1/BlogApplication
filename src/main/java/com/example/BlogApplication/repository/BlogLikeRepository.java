@@ -4,10 +4,11 @@ import com.example.BlogApplication.entity.BlogLike;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
+import java.util.UUID;
 
-public interface BlogLikeRepository extends JpaRepository<BlogLike,Long> {
-    boolean existsByUser_IdAndBlog_Id(Long userId, Long blogId);
-    Optional<BlogLike> findByUser_IdAndBlog_Id(Long userId, Long blogId);
-    long countByBlog_Id(Long blogId);
+public interface BlogLikeRepository extends JpaRepository<BlogLike, UUID> {
+    boolean existsByUser_IdAndBlog_Id(UUID userId, UUID blogId);
+    Optional<BlogLike> findByUser_IdAndBlog_Id(UUID userId, UUID blogId);
+    long countByBlog_Id(UUID blogId);
 
 }

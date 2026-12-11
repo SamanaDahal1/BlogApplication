@@ -9,12 +9,13 @@ import lombok.Setter;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 
 @Getter
 @Setter
 @NoArgsConstructor
 public class BlogResponse {
-    private Long id;
+    private UUID id;
     private String title;
     private String content;
     private String author;

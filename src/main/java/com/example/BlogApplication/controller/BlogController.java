@@ -15,6 +15,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
+
 
 @RestController
 @RequestMapping("/api/blogs")
@@ -44,25 +46,25 @@ public class BlogController {
     }
     @PreAuthorize("hasAnyRole('ADMIN','AUTHOR','USER')")
     @GetMapping("/{id}")
-    public ResponseEntity<BlogResponse> getBlogById(@PathVariable Long id){
+    public ResponseEntity<BlogResponse> getBlogById(@PathVariable UUID id){
         BlogResponse blog = blogService.getBlogById(id);
         return ResponseEntity.ok(blog);
     }
     @PreAuthorize("hasAnyRole('ADMIN','AUTHOR')")
     @PutMapping("/{id}")
-    public ResponseEntity<BlogResponse> updateBlog(@PathVariable Long id, @Valid @RequestBody BlogRequest request){
+    public ResponseEntity<BlogResponse> updateBlog(@PathVariable UUID id, @Valid @RequestBody BlogRequest request){
         BlogResponse blog = blogService.updateBlog(id,request);
         return ResponseEntity.ok(blog);
     }
     @PreAuthorize("hasAnyRole('ADMIN','AUTHOR')")
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteBlog(@PathVariable Long id){
+    public ResponseEntity<Void> deleteBlog(@PathVariable UUID id){
         blogService.deleteBlog(id);
         return ResponseEntity.noContent().build();
     }
     @PreAuthorize("hasAnyRole('ADMIN', 'AUTHOR', 'USER')")
     @PutMapping("/{id}/favourite")
-    public ResponseEntity<BlogResponse> markFavBlogs(@PathVariable Long id){
+    public ResponseEntity<BlogResponse> markFavBlogs(@PathVariable UUID id){
         BlogResponse blog1 =blogService.markFavBlogs(id);
         return ResponseEntity.ok(blog1);
     }
@@ -75,7 +77,7 @@ public class BlogController {
     }
     @PreAuthorize("hasAnyRole('ADMIN', 'AUTHOR', 'USER')")
     @PutMapping("/{id}/unfavourite")
-    public ResponseEntity<BlogResponse> removeFromFav(@PathVariable Long id){
+    public ResponseEntity<BlogResponse> removeFromFav(@PathVariable UUID id){
         BlogResponse blog = blogService.removeFromFav(id);
         return ResponseEntity.ok(blog);
     }
@@ -102,14 +104,14 @@ public class BlogController {
     }
     @PreAuthorize("hasAnyRole('USER')")
     @PutMapping("/{id}/like")
-    public ResponseEntity<BlogResponse> likeBlog(@PathVariable Long id){
+    public ResponseEntity<BlogResponse> likeBlog(@PathVariable UUID id){
         BlogResponse blogResponse = blogService.likeBlog(id);
         return ResponseEntity.ok(blogResponse);
     }
 
     @PreAuthorize("hasAnyRole('USER')")
     @PutMapping("/{id}/unlike")
-    public ResponseEntity<BlogResponse> unlikeBlog(@PathVariable Long id){
+    public ResponseEntity<BlogResponse> unlikeBlog(@PathVariable UUID id){
         BlogResponse blogResponse = blogService.unlikeBlog(id);
         return ResponseEntity.ok(blogResponse);
     }

@@ -15,6 +15,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
+
 @RestController
 @RequestMapping("/api/categories")
 @RequiredArgsConstructor
@@ -42,13 +44,13 @@ public class CategoryController {
     }
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
-    public ResponseEntity<CategoryResponse> updateCategory(@PathVariable Long id,@Valid @RequestBody CategoryRequest request){
+    public ResponseEntity<CategoryResponse> updateCategory(@PathVariable UUID id, @Valid @RequestBody CategoryRequest request){
         CategoryResponse cat = categoryService.updateCategory(id,request);
         return ResponseEntity.ok(cat);
     }
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteCat(@PathVariable Long id){
+    public ResponseEntity<Void> deleteCat(@PathVariable UUID id){
         categoryService.deleteCategory(id);
         return ResponseEntity.noContent().build();
     }
