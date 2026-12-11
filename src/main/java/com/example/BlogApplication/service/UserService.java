@@ -34,7 +34,7 @@ public class UserService {
        User user1 =repository.save(user);
        return response(user1);
     }
-    public User createInitialAdmin(String name, String email, String password) {
+    public void createInitialAdmin(String name, String email, String password) {
         if (repository.existsByEmail(email)) {
             throw new EmailAlreadyExistsException("Admin email already exists");
         }
@@ -43,7 +43,7 @@ public class UserService {
         admin.setEmail(email);
         admin.setPassword(passwordEncoder.encode(password));
         admin.setRole(Role.ADMIN);
-        return repository.save(admin);
+        repository.save(admin);
     }
     private RegisterResponse response(User user) {
         return mapper.map(user,RegisterResponse.class);
@@ -60,7 +60,14 @@ public class UserService {
     }
     public RegisterResponse updateUserRole(Long id, RoleUpdateRequest request){
         User user = repository.findById(id).orElseThrow(()->new ResourceNotFoundException("Id not found: "+id));
+        if (request.getRole()==(Role.ADMIN)) {
+            throw new IllegalArgumentException("Cannot assign ADMIN role through this API");
+        }
+        if(user.getRole()==(Role.ADMIN)){
+            throw new IllegalArgumentException("Admin already exist. Put Role as Author Or User");
+        }
         user.setRole(request.getRole());
+
         User user1= repository.save(user);
         return response(user1);
     }
