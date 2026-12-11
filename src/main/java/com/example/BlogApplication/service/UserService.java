@@ -13,7 +13,6 @@ import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -34,6 +33,17 @@ public class UserService {
        user.setRole(Role.USER);
        User user1 =repository.save(user);
        return response(user1);
+    }
+    public User createInitialAdmin(String name, String email, String password) {
+        if (repository.existsByEmail(email)) {
+            throw new EmailAlreadyExistsException("Admin email already exists");
+        }
+        User admin = new User();
+        admin.setName(name);
+        admin.setEmail(email);
+        admin.setPassword(passwordEncoder.encode(password));
+        admin.setRole(Role.ADMIN);
+        return repository.save(admin);
     }
     private RegisterResponse response(User user) {
         return mapper.map(user,RegisterResponse.class);
