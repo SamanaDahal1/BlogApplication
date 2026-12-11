@@ -1,5 +1,6 @@
 package com.example.BlogApplication.controller;
 
+import com.example.BlogApplication.dto.ApiResponse;
 import com.example.BlogApplication.dto.TagRequest;
 import com.example.BlogApplication.dto.TagResponse;
 import com.example.BlogApplication.service.TagService;
@@ -23,13 +24,13 @@ public class TagController {
     private final TagService tagService;
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping
-    public ResponseEntity<TagResponse> createTag (@Valid @RequestBody TagRequest request){
+    public ResponseEntity<ApiResponse<TagResponse>> createTag (@Valid @RequestBody TagRequest request){
         TagResponse response =tagService.createTag(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("Tag created successfully",response));
     }
     @PreAuthorize("hasAnyRole('ADMIN','AUTHOR','USER')")
     @GetMapping
-    public ResponseEntity<Page<TagResponse>> getAllTags(@RequestParam(defaultValue = "0")int page, @RequestParam (defaultValue = "5") int size , @RequestParam (defaultValue = "name") String sort, @RequestParam(defaultValue = "DESC") String direction){
+    public ResponseEntity<ApiResponse<Page<TagResponse>>> getAllTags(@RequestParam(defaultValue = "0")int page, @RequestParam (defaultValue = "5") int size , @RequestParam (defaultValue = "name") String sort, @RequestParam(defaultValue = "DESC") String direction){
         if(!direction.equalsIgnoreCase("ASC")&&(!direction.equalsIgnoreCase("DESC"))){
             throw new IllegalArgumentException("Invalid sort direction");
         }
@@ -39,19 +40,19 @@ public class TagController {
         Sort sort1 = Sort.by(Sort.Direction.valueOf(direction.toUpperCase()),sort);
         Pageable pageable = PageRequest.of(page, size,sort1);
         Page<TagResponse> tag= tagService.getAllTags(pageable);
-        return ResponseEntity.ok(tag);
+        return ResponseEntity.ok(ApiResponse.success("Tag retrieved successfully",tag));
     }
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
-    public ResponseEntity<TagResponse> updateTag(@PathVariable UUID id, @Valid @RequestBody TagRequest request){
+    public ResponseEntity<ApiResponse<TagResponse>> updateTag(@PathVariable UUID id, @Valid @RequestBody TagRequest request){
         TagResponse tag = tagService.updateTag(id,request);
-        return ResponseEntity.ok(tag);
+        return ResponseEntity.ok(ApiResponse.success("Tag updated successfully",tag));
     }
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTag(@PathVariable UUID id){
+    public ResponseEntity<ApiResponse<Void>> deleteTag(@PathVariable UUID id){
         tagService.deleteTag(id);
-        return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(ApiResponse.success("Tag deleted successfully",null));
     }
 }
 
