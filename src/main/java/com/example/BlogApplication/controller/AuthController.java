@@ -1,9 +1,6 @@
 package com.example.BlogApplication.controller;
 
-import com.example.BlogApplication.dto.LoginRequest;
-import com.example.BlogApplication.dto.LoginResponse;
-import com.example.BlogApplication.dto.RegisterRequest;
-import com.example.BlogApplication.dto.RegisterResponse;
+import com.example.BlogApplication.dto.*;
 import com.example.BlogApplication.service.UserService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -18,13 +15,13 @@ public class AuthController {
     private final UserService userService;
 
     @PostMapping("/register")
-    public ResponseEntity<RegisterResponse> registerResponse (@Valid @RequestBody RegisterRequest request){
+    public ResponseEntity<ApiResponse<RegisterResponse>> registerResponse (@Valid @RequestBody RegisterRequest request){
         RegisterResponse response =userService.register(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("User register successfully",response));
     }
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login (@Valid @RequestBody LoginRequest request){
+    public ResponseEntity<ApiResponse<LoginResponse>> login (@Valid @RequestBody LoginRequest request){
        LoginResponse loginResponse= userService.login(request);
-       return ResponseEntity.ok(loginResponse);
+       return ResponseEntity.ok(ApiResponse.success("Login in successfully",loginResponse));
     }
 }

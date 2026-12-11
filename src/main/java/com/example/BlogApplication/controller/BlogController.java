@@ -14,6 +14,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -28,6 +29,7 @@ public class BlogController {
     @PreAuthorize("hasAnyRole('ADMIN','AUTHOR')")
     @PostMapping
     public ResponseEntity<ApiResponse<BlogResponse>> createBlog(@Valid @RequestBody BlogRequest request){
+        System.out.println(SecurityContextHolder.getContext().getAuthentication());
         BlogResponse blog = blogService.createBlog(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("Blog created successfully",blog));
     }

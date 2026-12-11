@@ -1,5 +1,6 @@
 package com.example.BlogApplication.config;
 
+import com.example.BlogApplication.dto.ApiResponse;
 import com.example.BlogApplication.security.JwtAuthenticationFilter;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +16,7 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import tools.jackson.databind.ObjectMapper;
 
 @Configuration
 @EnableWebSecurity
@@ -22,6 +24,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @RequiredArgsConstructor
 public class SecurityConfig {
     private final JwtAuthenticationFilter authenticationFilter;
+    private final ObjectMapper objectMapper;
     @Bean
      public SecurityFilterChain filterChain (HttpSecurity http) throws Exception{
     http.csrf(AbstractHttpConfigurer::disable)
@@ -31,13 +34,24 @@ public class SecurityConfig {
                     .authenticated())
                     .sessionManagement(session->session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                     .addFilterBefore(authenticationFilter, UsernamePasswordAuthenticationFilter.class)
-                    .exceptionHandling(exception -> exception.authenticationEntryPoint((request, response, authException) ->
-                        response.sendError(401, "Authentication required"))
-                            .accessDeniedHandler((request, response, accessDeniedException) -> {
-                                response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-                                response.setContentType("text/plain");
-                                response.getWriter().write("Access denied");
-                            })
+            .exceptionHandling(exception -> exception
+                    .authenticationEntryPoint((request, response, authException) -> {
+                        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                        response.setContentType("application/json");
+
+                        objectMapper.writeValue(
+                                response.getWriter(),
+                                ApiResponse.error("Authentication required")
+                        );
+                    })
+                    .accessDeniedHandler((request, response, accessDeniedException) -> {
+                        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                        response.setContentType("application/json");
+                        objectMapper.writeValue(
+                                response.getWriter(),
+                                ApiResponse.error("Access denied")
+                        );
+                    })
         );
         return http.build();
     }
@@ -51,4 +65,5 @@ public class SecurityConfig {
         registrationBean.setEnabled(false);
         return registrationBean;
     }
+
 }

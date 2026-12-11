@@ -1,5 +1,6 @@
 package com.example.BlogApplication.controller;
 
+import com.example.BlogApplication.dto.ApiResponse;
 import com.example.BlogApplication.dto.RegisterResponse;
 import com.example.BlogApplication.dto.RoleUpdateRequest;
 import com.example.BlogApplication.service.UserService;
@@ -21,8 +22,9 @@ public class UserController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}/role")
-    public ResponseEntity<RegisterResponse> updateRole(@PathVariable UUID id, @Valid @RequestBody RoleUpdateRequest request){
+    public ResponseEntity<ApiResponse<RegisterResponse>> updateRole(@PathVariable UUID id, @Valid @RequestBody RoleUpdateRequest request){
         RegisterResponse response=userService.updateUserRole(id,request);
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(ApiResponse.success("Role of user update successfully",response));
     }
+
 }
