@@ -9,7 +9,8 @@ import java.util.UUID;
 @Entity
 @Getter
 @Setter
-@Table(name = "blog_like")
+@Table(name = "blog_like",
+uniqueConstraints = {@UniqueConstraint(columnNames = {"user_id","blog_id"})})
 public class BlogLike {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
