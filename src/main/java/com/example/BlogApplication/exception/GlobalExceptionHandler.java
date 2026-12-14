@@ -1,6 +1,8 @@
 package com.example.BlogApplication.exception;
 
 import com.example.BlogApplication.dto.ApiResponse;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -55,5 +57,13 @@ public class GlobalExceptionHandler {
         return ResponseEntity
                 .status(HttpStatus.BAD_REQUEST)
                 .body(ApiResponse.error("Invalid request body"));
+    }
+
+    private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
+    @ExceptionHandler(Exception.class)
+        public ResponseEntity<ApiResponse<Void>> handleUnexpectedException(Exception e){
+        logger.error("Unexpected Error occurred: " ,e);
+        return ResponseEntity.status((HttpStatus.INTERNAL_SERVER_ERROR))
+                .body(ApiResponse.error("Unexpected error occurred"));
     }
 }
