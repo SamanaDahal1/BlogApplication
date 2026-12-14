@@ -1,8 +1,10 @@
 package com.example.BlogApplication.security;
 
+import org.springframework.stereotype.Component;
+
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-
+@Component
 public class LoginRateLimiter {
     private final Map<String, LoginAttempt> attemptMap = new ConcurrentHashMap<>();
 

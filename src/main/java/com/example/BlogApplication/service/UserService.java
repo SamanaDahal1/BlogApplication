@@ -7,6 +7,7 @@ import com.example.BlogApplication.exception.EmailAlreadyExistsException;
 import com.example.BlogApplication.exception.ResourceNotFoundException;
 import com.example.BlogApplication.repository.UserRepository;
 import com.example.BlogApplication.security.JwtService;
+import com.example.BlogApplication.security.LoginRateLimiter;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -23,6 +24,7 @@ public class UserService {
     private final PasswordEncoder passwordEncoder ;
     private final JwtService jwtService;
     private final ModelMapper mapper;
+    private final LoginRateLimiter loginRateLimiter;
 
     public RegisterResponse register(RegisterRequest request){
        if(repository.existsByEmail(request.getEmail())){
@@ -50,15 +52,26 @@ public class UserService {
     private RegisterResponse response(User user) {
         return mapper.map(user,RegisterResponse.class);
     }
-    public LoginResponse login (LoginRequest request){
-        User user = repository.findByEmail(request.getEmail()).orElseThrow(()->new BadCredentialsException("Invalid email or password"));
-        if(!passwordEncoder.matches(request.getPassword(),user.getPassword())){
-            throw new BadCredentialsException("Invalid email or password");
+    public LoginResponse login(LoginRequest request, String ipAddress) {
+        if (loginRateLimiter.isBlocked(ipAddress)) {
+            throw new TooManyRequestsException("Too many failed login attempts. Try again later.");
         }
-        LoginResponse loginResponse =mapper.map(user,LoginResponse.class);
-        String token = jwtService.generateToken(user.getEmail());
-        loginResponse.setToken(token);
-        return loginResponse;
+        try {
+            User user = repository.findByEmail(request.getEmail())
+                    .orElseThrow(() -> new BadCredentialsException("Invalid email or password"));
+            if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
+                throw new BadCredentialsException("Invalid email or password");
+            }
+            loginRateLimiter.recordSuccessfulLogin(ipAddress);
+            LoginResponse loginResponse = mapper.map(user, LoginResponse.class);
+            String token = jwtService.generateToken(user.getEmail());
+            loginResponse.setToken(token);
+            return loginResponse;
+        }
+        catch (BadCredentialsException ex) {
+            loginRateLimiter.recordFailedAttempt(ipAddress);
+            throw ex;
+        }
     }
     public RegisterResponse updateUserRole(UUID id, RoleUpdateRequest request){
         User user = repository.findById(id).orElseThrow(()->new ResourceNotFoundException("Id not found: "+id));
