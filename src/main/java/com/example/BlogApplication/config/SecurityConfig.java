@@ -16,7 +16,13 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.CorsConfigurationSource;
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import tools.jackson.databind.ObjectMapper;
+
+import java.util.Arrays;
+import java.util.List;
 
 @Configuration
 @EnableWebSecurity
@@ -28,6 +34,7 @@ public class SecurityConfig {
     @Bean
      public SecurityFilterChain filterChain (HttpSecurity http) throws Exception{
     http.csrf(AbstractHttpConfigurer::disable)
+            .cors(cors->cors.configurationSource(corsConfiguration()))
             .authorizeHttpRequests(req->req.requestMatchers("/api/auth/**")
                     .permitAll()
                     .anyRequest()
@@ -52,6 +59,7 @@ public class SecurityConfig {
                                 ApiResponse.error("Access denied")
                         );
                     })
+
         );
         return http.build();
     }
@@ -64,6 +72,16 @@ public class SecurityConfig {
         FilterRegistrationBean <JwtAuthenticationFilter> registrationBean = new FilterRegistrationBean<>(filter);
         registrationBean.setEnabled(false);
         return registrationBean;
+    }
+    @Bean
+    public CorsConfigurationSource corsConfiguration (){
+        CorsConfiguration corsConfiguration = new CorsConfiguration();
+        corsConfiguration.setAllowedOrigins(List.of("http://localhost:5173"));
+        corsConfiguration.setAllowedMethods(Arrays.asList("GET","POST","PUT","DELETE","OPTIONS"));
+        corsConfiguration.setAllowedHeaders(Arrays.asList("Authorization","Content-Type"));
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", corsConfiguration);
+        return source;
     }
 
 }
