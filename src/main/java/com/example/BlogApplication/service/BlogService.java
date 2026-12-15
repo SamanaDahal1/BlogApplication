@@ -14,6 +14,9 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.File;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
@@ -31,6 +34,7 @@ public class BlogService {
     private final UserRepository userRepository;
     private final FavouriteRepository favouriteRepository;
     private final BlogLikeRepository blogLikeRepository;
+    private  final FileStorageService fileStorageService;
 
     private Blog findById(UUID id){
        return blogRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Blog not found: " + id));
@@ -88,10 +92,11 @@ public class BlogService {
         return blogResponse;
     }
 
-    public BlogResponse createBlog(BlogRequest request){
+    public BlogResponse createBlog(BlogRequest request,String imageName){
         Blog blog = new Blog();
         blog.setTitle(request.getTitle());
         blog.setContent(request.getContent());
+        blog.setCoverImagePath(imageName);
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
         User user =userRepository.findByEmail(email).orElseThrow(() -> new ResourceNotFoundException("Email not found: "));
         blog.setUser(user);
@@ -134,24 +139,37 @@ public class BlogService {
         blog1= blogRepository.save(blog);
         return  response(blog1);
     }
-    public BlogResponse updateBlog(UUID id ,BlogRequest blogRequest)  {
+
+    public BlogResponse updateBlog(UUID id, BlogRequest blogRequest, MultipartFile image) {
         Blog blog = findById(id);
-       checkBlogOwner(blog);
+        checkBlogOwner(blog);
+        String oldImage = blog.getCoverImagePath();
+        String imageName = null;
+        if (image != null && !image.isEmpty()) {
+            imageName = fileStorageService.store(image);
+            blog.setCoverImagePath(imageName);
+        }
         blog.setTitle(blogRequest.getTitle());
         blog.setContent(blogRequest.getContent());
         Category category = getCategoriesName(blogRequest.getCategory());
         blog.setCategory(category);
-        if(blogRequest.getBlogStatus()!=null){
+        if (blogRequest.getBlogStatus() != null) {
             blog.setBlogStatus(blogRequest.getBlogStatus());
         }
         blog.setTags(getTag(blogRequest.getTagIds()));
         Blog blog1 = blogRepository.save(blog);
+        if (imageName != null && oldImage != null) {
+            fileStorageService.delete(oldImage);
+        }
         return response(blog1);
     }
+
     public void deleteBlog(UUID id) {
         Blog blog = findById(id);
         checkBlogOwner(blog);
+        String imageName = blog.getCoverImagePath();
         blogRepository.delete(blog);
+        fileStorageService.delete(imageName);
     }
     public Page<BlogResponse> getByCategory(String name,Pageable pageable){
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();

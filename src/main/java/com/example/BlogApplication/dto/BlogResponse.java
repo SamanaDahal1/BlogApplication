@@ -28,4 +28,5 @@ public class BlogResponse {
     private Long likes;
     private boolean liked;
     private Set<TagResponse> tags = new HashSet<>();
+    private String coverImagePath;
 }

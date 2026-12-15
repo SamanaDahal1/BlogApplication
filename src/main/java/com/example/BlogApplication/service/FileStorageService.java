@@ -63,19 +63,16 @@ public class FileStorageService {
                         || (mimeType.equals("image/png")
                         && !actualFormat.equalsIgnoreCase("PNG"))) {
 
-                    throw new IllegalArgumentException(
-                            "File content does not match its declared type"
-                    );
+                    throw new IllegalArgumentException("File content does not match its declared type");
                 }
-
-            } finally {
+            }
+            finally {
                 reader.dispose();
             }
 
-        } catch (IOException e) {
-            throw new IllegalArgumentException(
-                    "Could not read the uploaded image"
-            );
+        }
+        catch (IOException e) {
+            throw new IllegalArgumentException("Could not read the uploaded image");
         }
         UUID fileUUID = UUID.randomUUID();
         String fileName = fileUUID.toString();
