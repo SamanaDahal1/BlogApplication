@@ -5,10 +5,12 @@ import com.example.BlogApplication.entity.Role;
 import com.example.BlogApplication.entity.User;
 import com.example.BlogApplication.exception.EmailAlreadyExistsException;
 import com.example.BlogApplication.exception.ResourceNotFoundException;
+import com.example.BlogApplication.exception.TooManyRequestsException;
 import com.example.BlogApplication.repository.UserRepository;
 import com.example.BlogApplication.security.JwtService;
 import com.example.BlogApplication.security.LoginRateLimiter;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -16,7 +18,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.UUID;
 
-
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class UserService {
@@ -54,6 +56,7 @@ public class UserService {
     }
     public LoginResponse login(LoginRequest request, String ipAddress) {
         if (loginRateLimiter.isBlocked(ipAddress)) {
+            log.warn("Login blocked due to repeated failed attempts from IP: {}", ipAddress);
             throw new TooManyRequestsException("Too many failed login attempts. Try again later.");
         }
         try {
@@ -63,14 +66,16 @@ public class UserService {
                 throw new BadCredentialsException("Invalid email or password");
             }
             loginRateLimiter.recordSuccessfulLogin(ipAddress);
+            log.info("Successful login for user: {} from IP: {}",user.getEmail(),ipAddress);
             LoginResponse loginResponse = mapper.map(user, LoginResponse.class);
             String token = jwtService.generateToken(user.getEmail());
             loginResponse.setToken(token);
             return loginResponse;
         }
-        catch (BadCredentialsException ex) {
+        catch (BadCredentialsException e) {
             loginRateLimiter.recordFailedAttempt(ipAddress);
-            throw ex;
+            log.warn("Failed login attempt for email: {} from IP: {}", request.getEmail(), ipAddress);
+            throw e;
         }
     }
     public RegisterResponse updateUserRole(UUID id, RoleUpdateRequest request){
