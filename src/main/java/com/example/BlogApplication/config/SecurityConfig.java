@@ -44,6 +44,10 @@ public class SecurityConfig {
                     .addFilterBefore(authenticationFilter, UsernamePasswordAuthenticationFilter.class)
             .exceptionHandling(exception -> exception
                     .authenticationEntryPoint((request, response, authException) -> {
+                        log.warn("Unauthenticated access attempt: {} {} from IP: {}",
+                                request.getMethod(),
+                                request.getRequestURI(),
+                                request.getRemoteAddr());
                         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                         response.setContentType("application/json");
 
