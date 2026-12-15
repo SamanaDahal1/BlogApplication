@@ -4,6 +4,7 @@ import com.example.BlogApplication.dto.ApiResponse;
 import com.example.BlogApplication.security.JwtAuthenticationFilter;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -23,7 +24,7 @@ import tools.jackson.databind.ObjectMapper;
 
 import java.util.Arrays;
 import java.util.List;
-
+@Slf4j
 @Configuration
 @EnableWebSecurity
 @EnableMethodSecurity
@@ -52,6 +53,10 @@ public class SecurityConfig {
                         );
                     })
                     .accessDeniedHandler((request, response, accessDeniedException) -> {
+                        log.warn("Access denied for request: {} {} from IP: {}",
+                                request.getMethod(),
+                                request.getRequestURI(),
+                                request.getRemoteAddr());
                         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
                         response.setContentType("application/json");
                         objectMapper.writeValue(
