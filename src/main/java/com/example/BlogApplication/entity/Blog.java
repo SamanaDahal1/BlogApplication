@@ -56,4 +56,7 @@ public class Blog {
     @JoinTable(name ="blog_tags",joinColumns = @JoinColumn(name = "blog_id"),inverseJoinColumns = @JoinColumn(name = "tag_id"))
     private Set<Tag> tags = new HashSet<>();
 
+    @Column(name = "cover_image")
+    private String coverImagePath;
+
 }

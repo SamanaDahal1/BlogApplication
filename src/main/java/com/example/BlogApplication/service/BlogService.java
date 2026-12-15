@@ -93,7 +93,7 @@ public class BlogService {
         blog.setTitle(request.getTitle());
         blog.setContent(request.getContent());
         String email = SecurityContextHolder.getContext().getAuthentication().getName();
-        User user =userRepository.findByEmail(email).orElseThrow(() -> new ResourceNotFoundException("Email not found: " + email));
+        User user =userRepository.findByEmail(email).orElseThrow(() -> new ResourceNotFoundException("Email not found: "));
         blog.setUser(user);
         Category category = getCategoriesName(request.getCategory());
         blog.setCategory(category);
