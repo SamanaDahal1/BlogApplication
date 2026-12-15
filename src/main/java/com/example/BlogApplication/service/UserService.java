@@ -38,7 +38,8 @@ public class UserService {
        user.setPassword(passwordEncoder.encode(request.getPassword()));
        user.setRole(Role.USER);
        User user1 =repository.save(user);
-       return response(user1);
+        log.info("New user registered: userId={}, role={}", user1.getId(), user1.getRole());
+        return response(user1);
     }
     public void createInitialAdmin(String name, String email, String password) {
         if (repository.existsByEmail(email)) {
@@ -50,6 +51,7 @@ public class UserService {
         admin.setPassword(passwordEncoder.encode(password));
         admin.setRole(Role.ADMIN);
         repository.save(admin);
+        log.info("Initial admin account created: userId={}, role={}", admin.getId(), admin.getRole());
     }
     private RegisterResponse response(User user) {
         return mapper.map(user,RegisterResponse.class);
@@ -89,6 +91,7 @@ public class UserService {
         user.setRole(request.getRole());
 
         User user1= repository.save(user);
+        log.info("User role updated: userId={}, newRole={}", user1.getId(), user1.getRole());
         return response(user1);
     }
 }
