@@ -79,9 +79,13 @@ public class GlobalExceptionHandler {
     }
     private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
     @ExceptionHandler(Exception.class)
-        public ResponseEntity<ApiResponse<Void>> handleUnexpectedException(Exception e){
-        logger.error("Unexpected Error occurred: " ,e);
-        return ResponseEntity.status((HttpStatus.INTERNAL_SERVER_ERROR))
+    public ResponseEntity<ApiResponse<Void>> handleUnexpectedException(Exception e) {
+        if (e instanceof AuthorizationDeniedException) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(ApiResponse.error("Access denied"));
+        }
+        logger.error("Unexpected Error occurred: ", e);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                 .body(ApiResponse.error("Unexpected error occurred"));
     }
 }
