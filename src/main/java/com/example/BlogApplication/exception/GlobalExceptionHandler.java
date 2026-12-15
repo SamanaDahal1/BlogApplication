@@ -1,6 +1,7 @@
 package com.example.BlogApplication.exception;
 
 import com.example.BlogApplication.dto.ApiResponse;
+import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -71,10 +72,9 @@ public class GlobalExceptionHandler {
                 .body(ApiResponse.error("Invalid email or password"));
     }
     @ExceptionHandler(AuthorizationDeniedException.class)
-    public ResponseEntity<ApiResponse<Void>> handleAuthorizationDenied(AuthorizationDeniedException e) {
-        logger.warn("Authorization denied: {}", e.getMessage());
-        return ResponseEntity
-                .status(HttpStatus.FORBIDDEN)
+    public ResponseEntity<ApiResponse<Void>> handleAuthorizationDenied(AuthorizationDeniedException e, HttpServletRequest request) {
+        logger.warn("Authorization denied: {} {} from IP: {}", request.getMethod(), request.getRequestURI(), request.getRemoteAddr());
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(ApiResponse.error("Access denied"));
     }
     private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
