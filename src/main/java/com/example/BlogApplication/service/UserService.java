@@ -33,7 +33,7 @@ public class UserService {
     private final FileStorageService fileStorageService;
 
 
-    public RegisterResponse register(RegisterRequest request){
+    public RegisterResponse register(RegisterRequest request,MultipartFile image){
        if(repository.existsByEmail(request.getEmail())){
            throw new EmailAlreadyExistsException("Email already registered");
        }
@@ -42,9 +42,23 @@ public class UserService {
        user.setEmail(request.getEmail());
        user.setPassword(passwordEncoder.encode(request.getPassword()));
        user.setRole(Role.USER);
-       User user1 =repository.save(user);
-        log.info("New user registered: userId={}, role={}", user1.getId(), user1.getRole());
-        return response(user1);
+       String imagePath = null;
+        if (image != null && !image.isEmpty()) {
+            imagePath = fileStorageService.store(image);
+            user.setProfileImage(imagePath);
+        }
+        try {
+            User user1 =repository.save(user);
+            log.info("New user registered: userId={}, role={}", user1.getId(), user1.getRole());
+            return  response(user1);
+        }
+        catch (RuntimeException e){
+            if(imagePath!=null){
+                fileStorageService.delete(imagePath);
+            }
+            throw e;
+        }
+
     }
     public void createInitialAdmin(String name, String email, String password) {
         if (repository.existsByEmail(email)) {
