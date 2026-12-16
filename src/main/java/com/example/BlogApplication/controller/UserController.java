@@ -47,5 +47,18 @@ public class UserController {
         MediaType contentType = filename.toLowerCase().endsWith(".png") ? MediaType.IMAGE_PNG : MediaType.IMAGE_JPEG;
         return ResponseEntity.ok().contentType(contentType).body(imageData);
     }
+    @PreAuthorize("hasAnyRole('ADMIN','AUTHOR','USER')")
+    @DeleteMapping("/me")
+    public ResponseEntity<ApiResponse<Void>> deleteMyAccount(){
+        userService.deleteUser(null);
+        return ResponseEntity.ok(ApiResponse.success("Account deleted successfully",null));
+    }
+    @PreAuthorize("hasRole('ADMIN')")
+    @DeleteMapping("/{id}")
+    public ResponseEntity<ApiResponse<Void>> deleteByAdmin(@PathVariable UUID id){
+        userService.deleteUser(id);
+        return ResponseEntity.ok(ApiResponse.success("Account deleted successfully",null));
+    }
+
 
 }
