@@ -18,7 +18,6 @@ import java.util.UUID;
 
 
 @Service
-
 public class FileStorageService {
     private final Path path ;
     private static final Logger logger = LoggerFactory.getLogger(FileStorageService.class);
@@ -34,8 +33,6 @@ public class FileStorageService {
             throw new RuntimeException(e);
         }
     }
-
-
     public String store(MultipartFile file) {
         if (file == null || file.isEmpty()) {
             logger.warn("Image upload rejected: file is missing or empty");
@@ -102,8 +99,29 @@ public class FileStorageService {
         logger.info("Image uploaded successfully: filename={}", fileName);
         return fileName;
     }
-
-
+    public byte[] retrieveImage(String image) {
+        if (image == null || !image.matches("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\\.(jpg|png)$")) {
+            logger.warn("Image retrieval rejected: invalid image filename");
+            throw new SecurityException("Invalid image filename");
+        }
+        Path targetLocation = this.path.resolve(image).normalize();
+        if (!targetLocation.startsWith(this.path)) {
+            logger.warn("Image retrieval rejected: invalid file path");
+            throw new SecurityException("Invalid file path");
+        }
+        try {
+            if (!Files.exists(targetLocation)) {
+                logger.warn("Image retrieval failed: image not found, filename={}", image);
+                throw new RuntimeException("Image not found");
+            }
+            byte[] imageData = Files.readAllBytes(targetLocation);
+            logger.info("Image retrieved successfully: filename={}", image);
+            return imageData;
+        } catch (IOException e) {
+            logger.error("Failed to read stored image: filename={}", image, e);
+            throw new RuntimeException("Could not retrieve the image", e);
+        }
+    }
     public void delete(String filePath) {
         if (filePath == null || filePath.isBlank()) {
             return;
@@ -127,6 +145,5 @@ public class FileStorageService {
             throw new RuntimeException("Could not delete the image", e);
         }
     }
-
 }
 
