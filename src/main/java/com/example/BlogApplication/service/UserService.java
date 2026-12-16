@@ -13,8 +13,11 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.modelmapper.ModelMapper;
 import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.UUID;
 
@@ -27,6 +30,7 @@ public class UserService {
     private final JwtService jwtService;
     private final ModelMapper mapper;
     private final LoginRateLimiter loginRateLimiter;
+    private final FileStorageService fileStorageService;
 
     public RegisterResponse register(RegisterRequest request){
        if(repository.existsByEmail(request.getEmail())){
@@ -93,5 +97,23 @@ public class UserService {
         User user1= repository.save(user);
         log.info("User role updated: userId={}, newRole={}", user1.getId(), user1.getRole());
         return response(user1);
+    }
+    public RegisterResponse updateProfileImage(MultipartFile image){
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
+        User user = repository.findByEmail(email).orElseThrow(()->new ResourceNotFoundException("Email not found"));
+        if(image== null ||image.isEmpty()){
+            throw  new IllegalArgumentException("Profile image is required");
+        }
+        String oldImage = user.getProfileImage();
+        String imageName = fileStorageService.store(image);
+        user.setProfileImage(imageName);
+        User user1 = repository.save(user);
+        if (oldImage != null) {
+            fileStorageService.delete(oldImage);
+        }
+        log.info("Profile image updated: userId={} ",user1.getId());
+        return response(user1);
+
     }
 }

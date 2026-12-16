@@ -40,4 +40,7 @@ public class User {
     @Column(name = "role")
     private Role role;
 
+    @Column(name = "profile_Image")
+    private String profileImage;
+
 }
