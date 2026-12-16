@@ -109,7 +109,15 @@ public class UserService {
         String oldImage = user.getProfileImage();
         String imageName = fileStorageService.store(image);
         user.setProfileImage(imageName);
-        User user1 = repository.save(user);
+        User user1;
+        try {
+           user1 = repository.save(user);
+        }
+        catch (RuntimeException e){
+            fileStorageService.delete(imageName);
+            log.error("Failed to update profilr image fro userId={} ",user.getId(),e);
+            throw e;
+        }
         if (oldImage != null) {
             fileStorageService.delete(oldImage);
         }
