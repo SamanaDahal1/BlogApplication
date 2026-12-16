@@ -134,7 +134,13 @@ public class UserService {
         }
         user.setProfileImage(null);
         User user1 = repository.save(user);
-        fileStorageService.delete(oldImage);
+        try {
+            fileStorageService.delete(oldImage);
+        }
+        catch (RuntimeException e){
+            log.error("Failed to delete profile image for userId={}",user1.getId(),e);
+
+        }
         log.info("Profile Image deleted: userId={}", user1.getId());
         return response(user1);
     }
