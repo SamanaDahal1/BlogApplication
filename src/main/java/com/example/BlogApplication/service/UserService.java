@@ -18,7 +18,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-
+import org.springframework.security.access.AccessDeniedException;
 import java.util.UUID;
 
 @Slf4j
@@ -158,4 +158,41 @@ public class UserService {
         log.info("Profile Image deleted: userId={}", user1.getId());
         return response(user1);
     }
+    public void deleteUser(UUID id) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
+        User currentUser = repository.findByEmail(email).orElseThrow(() -> new ResourceNotFoundException("Email not found"));
+        User userToDelete;
+        if (id == null) {
+            if (currentUser.getRole() == Role.ADMIN) {
+                log.warn("Admin attempted self-deletion: userId={}", currentUser.getId());
+                throw new IllegalArgumentException("Admin accounts cannot be deleted");
+            }
+            userToDelete = currentUser;
+        }
+        else {
+            if (currentUser.getRole() != Role.ADMIN) {
+                log.warn("Unauthorized user deletion attempt: userId={}", currentUser.getId());
+                throw new AccessDeniedException("Only admins can delete other users");
+            }
+            userToDelete = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("User not found: " + id));
+            if (userToDelete.getRole() == Role.ADMIN) {
+                log.warn("Attempt to delete admin account: userId={}", id);
+                throw new IllegalArgumentException("Admin accounts cannot be deleted");
+            }
+        }
+        String oldImage = userToDelete.getProfileImage();
+        repository.delete(userToDelete);
+        if (oldImage != null && !oldImage.isBlank()) {
+            try {
+                fileStorageService.delete(oldImage);
+                log.info("User profile image deleted: userId={}", userToDelete.getId());
+            } catch (RuntimeException e) {
+                log.error("Failed to delete profile image for userId={}",
+                        userToDelete.getId(), e);
+            }
+        }
+        log.info("User account deleted: userId={}", userToDelete.getId());
+    }
+
 }
