@@ -32,6 +32,7 @@ public class UserService {
     private final LoginRateLimiter loginRateLimiter;
     private final FileStorageService fileStorageService;
 
+
     public RegisterResponse register(RegisterRequest request){
        if(repository.existsByEmail(request.getEmail())){
            throw new EmailAlreadyExistsException("Email already registered");
@@ -114,6 +115,19 @@ public class UserService {
         }
         log.info("Profile image updated: userId={} ",user1.getId());
         return response(user1);
-
+    }
+    public RegisterResponse deleteProfileImage(){
+        Authentication authentication =SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
+        User user = repository.findByEmail(email).orElseThrow(()->new ResourceNotFoundException("Email not found"));
+        String oldImage = user.getProfileImage();
+        if (oldImage == null || oldImage.isBlank()) {
+            throw new IllegalArgumentException("No profile image found");
+        }
+        user.setProfileImage(null);
+        User user1 = repository.save(user);
+        fileStorageService.delete(oldImage);
+        log.info("Profile Image deleted: userId={}", user1.getId());
+        return response(user1);
     }
 }
