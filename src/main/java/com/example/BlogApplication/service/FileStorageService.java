@@ -1,5 +1,7 @@
 package com.example.BlogApplication.service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -19,6 +21,7 @@ import java.util.UUID;
 
 public class FileStorageService {
     private final Path path ;
+    private static final Logger logger = LoggerFactory.getLogger(FileStorageService.class);
     public FileStorageService(){
       this.path= Paths.get("uploads/blog-covers").toAbsolutePath().normalize();
         try {
@@ -27,25 +30,32 @@ public class FileStorageService {
             }
         }
         catch (IOException e) {
+            logger.error("Failed to create image upload directory", e);
             throw new RuntimeException(e);
         }
     }
 
 
     public String store(MultipartFile file) {
-        if (file == null || file.isEmpty()) {throw new IllegalArgumentException("Please upload an image");}
+        if (file == null || file.isEmpty()) {
+            logger.warn("Image upload rejected: file is missing or empty");
+            throw new IllegalArgumentException("Please upload an image");
+        }
         long maxSize = 5 * 1024 * 1024;
         if (file.getSize() > maxSize) {
+            logger.warn("Image upload rejected: file size {} bytes exceeds the limit " , file.getSize());
             throw new IllegalArgumentException("Image size must not exceed 5 MB");
         }
         String mimeType = file.getContentType();
         Set<String> allowedTypes = Set.of("image/jpeg", "image/png");
         if (mimeType == null || !allowedTypes.contains(mimeType)) {
+            logger.warn("Image upload rejected: unsupported MIME type '{}' ",mimeType);
             throw new IllegalArgumentException("Only JPEG and PNG images are allowed");
         }
         try (ImageInputStream input = ImageIO.createImageInputStream(file.getInputStream())) {
             Iterator<ImageReader> readers = ImageIO.getImageReaders(input);
             if (!readers.hasNext()) {
+                logger.warn("Image upload rejected: invalid or unrecognized image file");
                 throw new IllegalArgumentException("Invalid image file");
             }
             ImageReader reader = readers.next();
@@ -53,11 +63,11 @@ public class FileStorageService {
                 reader.setInput(input);
                 String actualFormat = reader.getFormatName();
                 if (!actualFormat.equalsIgnoreCase("JPEG") && !actualFormat.equalsIgnoreCase("PNG")) {
-                    throw new IllegalArgumentException(
-                            "Only JPEG and PNG images are allowed"
-                    );
+                    logger.warn("Image Upload rejected: unsupported actual image format '{}' ",actualFormat);
+                    throw new IllegalArgumentException("Only JPEG and PNG images are allowed");
                 }
                 if ((mimeType.equals("image/jpeg") && !actualFormat.equalsIgnoreCase("JPEG")) || (mimeType.equals("image/png") && !actualFormat.equalsIgnoreCase("PNG"))) {
+                    logger.warn("Image upload rejected: declared MIME type '{}' does not match actual format '{}'",mimeType,actualFormat);
                     throw new IllegalArgumentException("File content does not match its declared type");
                 }
             }
@@ -66,6 +76,7 @@ public class FileStorageService {
             }
         }
         catch (IOException e) {
+            logger.error("Failed to read uploaded image", e);
             throw new IllegalArgumentException("Could not read the uploaded image");
         }
         UUID fileUUID = UUID.randomUUID();
@@ -79,32 +90,40 @@ public class FileStorageService {
         fileName += extension;
         Path targetLocation = this.path.resolve(fileName).normalize();
         if (!targetLocation.startsWith(this.path)) {
+            logger.warn("Image upload rejected: invalid file path");
             throw new SecurityException("Invalid file path");
         }
         try {
             Files.copy(file.getInputStream(), targetLocation);
         } catch (IOException e) {
+            logger.error("Failed to store uploaded image",e);
             throw new RuntimeException("Could not store the image", e);
         }
+        logger.info("Image uploaded successfully: filename={}", fileName);
         return fileName;
     }
 
 
     public void delete(String filePath) {
-
         if (filePath == null || filePath.isBlank()) {
             return;
         }
         if (!filePath.matches("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\\.(jpg|png)$")) {
+            logger.warn("Image deletion rejected: invalid image filename");
             throw new SecurityException("Invalid image filename");
         }
         Path targetLocation = this.path.resolve(filePath).normalize();
         if (!targetLocation.startsWith(this.path)) {
+            logger.warn("Image deletion rejected: invalid file path");
             throw new SecurityException("Invalid file path");
         }
         try {
-            Files.deleteIfExists(targetLocation);
+            boolean deleted = Files.deleteIfExists(targetLocation);
+            if (deleted) {
+                logger.info("Image deleted successfully: filename={}", filePath);
+            }
         } catch (IOException e) {
+            logger.error("Failed to delete stored image", e);
             throw new RuntimeException("Could not delete the image", e);
         }
     }
