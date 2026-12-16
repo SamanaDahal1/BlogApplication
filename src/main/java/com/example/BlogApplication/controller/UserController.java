@@ -3,8 +3,11 @@ package com.example.BlogApplication.controller;
 import com.example.BlogApplication.dto.ApiResponse;
 import com.example.BlogApplication.dto.RegisterResponse;
 import com.example.BlogApplication.dto.RoleUpdateRequest;
+import com.example.BlogApplication.service.FileStorageService;
 import com.example.BlogApplication.service.UserService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -13,13 +16,11 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.UUID;
 
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/api/users")
 public class UserController {
     private  final UserService userService;
-
-    public UserController(UserService userService) {
-        this.userService = userService;
-    }
+    private final FileStorageService fileStorageService;
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}/role")
@@ -38,6 +39,13 @@ public class UserController {
     public ResponseEntity<ApiResponse<RegisterResponse>> deleteProfileImage(){
         RegisterResponse response = userService.deleteProfileImage();
         return ResponseEntity.ok(ApiResponse.success("Profile image deleted successfully ",response));
+    }
+    @PreAuthorize("hasAnyRole('ADMIN','AUTHOR','USER')")
+    @GetMapping("/profile/image/{filename}")
+    public ResponseEntity<byte[]> retrieveProfileImage(@PathVariable String filename) {
+        byte[] imageData = fileStorageService.retrieveImage(filename);
+        MediaType contentType = filename.toLowerCase().endsWith(".png") ? MediaType.IMAGE_PNG : MediaType.IMAGE_JPEG;
+        return ResponseEntity.ok().contentType(contentType).body(imageData);
     }
 
 }
