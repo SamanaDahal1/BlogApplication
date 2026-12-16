@@ -33,6 +33,11 @@ public class UserController {
         RegisterResponse response = userService.updateProfileImage(image);
         return ResponseEntity.ok(ApiResponse.success("Profile image updated successfully",response));
     }
-
+    @PreAuthorize("hasAnyRole('ADMIN','AUTHOR','USER')")
+    @DeleteMapping("/profile/image")
+    public ResponseEntity<ApiResponse<RegisterResponse>> deleteProfileImage(){
+        RegisterResponse response = userService.deleteProfileImage();
+        return ResponseEntity.ok(ApiResponse.success("Profile image deleted successfully ",response));
+    }
 
 }
