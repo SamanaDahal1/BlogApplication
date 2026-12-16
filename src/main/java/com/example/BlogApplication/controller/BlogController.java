@@ -40,6 +40,13 @@ public class BlogController {
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("Blog created successfully",blog));
     }
     @PreAuthorize("hasAnyRole('ADMIN','AUTHOR','USER')")
+    @GetMapping("/images/{filename}")
+    public ResponseEntity<byte[]> retrieveBlogImage(@PathVariable String filename) {
+        byte[] imageData = fileStorageService.retrieveImage(filename);
+        MediaType contentType = filename.toLowerCase().endsWith(".png") ? MediaType.IMAGE_PNG : MediaType.IMAGE_JPEG;
+        return ResponseEntity.ok().contentType(contentType).body(imageData);
+    }
+    @PreAuthorize("hasAnyRole('ADMIN','AUTHOR','USER')")
     @GetMapping
     public ResponseEntity<ApiResponse<Page<BlogResponse>>> paginationList(@RequestParam (defaultValue = "0")int page, @RequestParam (defaultValue = "5") int size , @RequestParam(defaultValue = "createdAt") String sort, @RequestParam(defaultValue = "DESC") String direction){
         if(!direction.equalsIgnoreCase("ASC")&&(!direction.equalsIgnoreCase("DESC"))){
