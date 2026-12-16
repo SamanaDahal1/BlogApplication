@@ -1,5 +1,6 @@
 package com.example.BlogApplication.service;
 
+import com.example.BlogApplication.exception.ResourceNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -112,7 +113,7 @@ public class FileStorageService {
         try {
             if (!Files.exists(targetLocation)) {
                 logger.warn("Image retrieval failed: image not found, filename={}", image);
-                throw new RuntimeException("Image not found");
+                throw new ResourceNotFoundException("Image not found");
             }
             byte[] imageData = Files.readAllBytes(targetLocation);
             logger.info("Image retrieved successfully: filename={}", image);
