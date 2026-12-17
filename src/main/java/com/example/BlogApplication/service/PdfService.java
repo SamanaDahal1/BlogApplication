@@ -1,0 +1,112 @@
+package com.example.BlogApplication.service;
+
+import com.example.BlogApplication.entity.Blog;
+import org.apache.pdfbox.pdmodel.PDDocument;
+import org.apache.pdfbox.pdmodel.PDPage;
+import org.apache.pdfbox.pdmodel.PDPageContentStream;
+import org.apache.pdfbox.pdmodel.common.PDRectangle;
+import org.apache.pdfbox.pdmodel.font.PDFont;
+import org.apache.pdfbox.pdmodel.font.PDType1Font;
+import org.apache.pdfbox.pdmodel.font.Standard14Fonts;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+
+@Service
+public class PdfService {
+    private static final Logger logger = LoggerFactory.getLogger(PdfService.class);
+    public byte[] generateBlogPdf(Blog blog){
+        ByteArrayOutputStream byteArrayOutputStream =new ByteArrayOutputStream();
+        try (PDDocument pdDocument = new PDDocument()){
+            PDPage page = new PDPage(PDRectangle.A4);
+            pdDocument.addPage(page);
+            PDType1Font titleFont = new PDType1Font(Standard14Fonts.FontName.HELVETICA_BOLD);
+            PDType1Font bodyFont = new PDType1Font(Standard14Fonts.FontName.HELVETICA);
+
+            float margin = 50 ;
+            float yPosition= page.getMediaBox().getHeight()-margin;
+            float usableWidth = page.getMediaBox().getWidth()-(2*margin);
+            PDPageContentStream contentStream = new PDPageContentStream(pdDocument,page);
+            try{
+                contentStream.beginText();
+                contentStream.setFont(titleFont,20);
+                contentStream.newLineAtOffset(margin,yPosition);
+                contentStream.showText(blog.getTitle() !=null? blog.getTitle() : "Untitled");
+                contentStream.newLineAtOffset(0,-25);
+                contentStream.showText(blog.getUser() !=null? blog.getUser().getName(): "No Author");
+                contentStream.endText();
+                yPosition-=55;
+
+                List<String> lines = wrapText(blog.getContent(),bodyFont,12,usableWidth);
+                contentStream.beginText();
+                contentStream.setFont(bodyFont,12);
+                contentStream.setLeading(14f);
+                contentStream.newLineAtOffset(margin,yPosition);
+                for (String line : lines){
+                    if(yPosition<margin){
+                        contentStream.endText();
+                        contentStream.close();
+
+                        page= new PDPage(PDRectangle.A4);
+                        pdDocument.addPage(page);
+                        contentStream = new PDPageContentStream(pdDocument,page);
+                        yPosition = page.getMediaBox().getHeight() - margin;
+                        contentStream.beginText();
+                        contentStream.setFont(bodyFont,12);
+                        contentStream.setLeading(14f);
+                        contentStream.newLineAtOffset(margin,yPosition);
+                    }
+                    contentStream.showText(line);
+                    contentStream.newLine();
+                    yPosition-=14;
+            }
+                contentStream.endText();
+            }
+            finally {
+                contentStream.close();
+            }
+
+            pdDocument.save(byteArrayOutputStream);
+            return byteArrayOutputStream.toByteArray();
+
+
+        } catch (IOException e) {
+            logger.error("Failed to generate PDF of blog={}",blog.getTitle(), e);
+            throw new RuntimeException("Failed to generate PDF " ,e);
+            }
+        }
+
+    private List<String> wrapText (String blog, PDFont font,float fontSize, float maxWidth) throws IOException {
+        List<String> list = new ArrayList<>();
+        if(blog==null|| blog.isEmpty()){
+            return list;
+        }
+        String[] words =blog.split("\\s+");
+        StringBuilder stringBuilder = new StringBuilder();
+        for(String word : words){
+            String testLine = stringBuilder.isEmpty() ?word :stringBuilder + " " + word;
+            float width = font.getStringWidth(testLine)/1000 * fontSize;
+            if (width > maxWidth) {
+                if(!stringBuilder.isEmpty()){
+                list.add(stringBuilder.toString());
+                }
+                stringBuilder = new StringBuilder(word);
+            } else {
+                stringBuilder = new StringBuilder(testLine);
+            }
+        }
+        if (!stringBuilder.isEmpty()) {
+            list.add(stringBuilder.toString());
+        }
+        return list;
+        }
+
+
+    }
+
+

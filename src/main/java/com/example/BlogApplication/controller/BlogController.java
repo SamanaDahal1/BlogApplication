@@ -3,15 +3,18 @@ package com.example.BlogApplication.controller;
 import com.example.BlogApplication.dto.ApiResponse;
 import com.example.BlogApplication.dto.BlogRequest;
 import com.example.BlogApplication.dto.BlogResponse;
+import com.example.BlogApplication.entity.Blog;
 import com.example.BlogApplication.entity.BlogStatus;
 import com.example.BlogApplication.service.BlogService;
 import com.example.BlogApplication.service.FileStorageService;
+import com.example.BlogApplication.service.PdfService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -28,6 +31,7 @@ import java.util.UUID;
 public class BlogController {
     private final BlogService blogService;
     private final FileStorageService fileStorageService;
+    private final PdfService pdfService;
 
     @PreAuthorize("hasAnyRole('ADMIN','AUTHOR')")
     @PostMapping
@@ -147,4 +151,13 @@ public class BlogController {
         Page<BlogResponse> blog = blogService.getByTag(tagName,pageable);
         return ResponseEntity.ok(ApiResponse.success("Blogs retrieved by tag",blog));
     }
+
+
+    @GetMapping("/{id}/download")
+    public ResponseEntity<byte[]> downloadPdf(@PathVariable UUID id) {
+        Blog blog = blogService.getBlogForPdf(id);
+        byte[] pdfBytes = pdfService.generateBlogPdf(blog);
+        return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"blog-" + id + ".pdf\"").contentType(MediaType.APPLICATION_PDF).body(pdfBytes);
+    }
+
 }

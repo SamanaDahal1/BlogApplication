@@ -293,4 +293,9 @@ public class BlogService {
         blogLikeRepository.delete(blogLike);
         return response(blog);
     }
+    public Blog getBlogForPdf(UUID id) {
+        Blog blog = findById(id);
+        checkBlogVisibility(blog);
+        return blog;
+    }
 }

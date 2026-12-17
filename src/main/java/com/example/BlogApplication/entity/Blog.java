@@ -26,8 +26,9 @@ public class Blog {
     @Column(name="title")
     private String title;
 
+    @Lob
     @NotBlank
-    @Column(name="content")
+    @Column(name="content",columnDefinition = "LONGTEXT")
     private String content;
 
     @ManyToOne
