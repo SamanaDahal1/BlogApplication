@@ -19,6 +19,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContext;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -152,7 +154,7 @@ public class BlogController {
         return ResponseEntity.ok(ApiResponse.success("Blogs retrieved by tag",blog));
     }
 
-
+    @PreAuthorize("hasAnyRole('ADMIN','AUTHOR','USER')")
     @GetMapping("/{id}/download")
     public ResponseEntity<byte[]> downloadPdf(@PathVariable UUID id) {
         Blog blog = blogService.getBlogForPdf(id);
