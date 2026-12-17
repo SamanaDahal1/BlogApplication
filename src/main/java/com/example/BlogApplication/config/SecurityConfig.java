@@ -53,7 +53,7 @@ public class SecurityConfig {
 
                         objectMapper.writeValue(
                                 response.getWriter(),
-                                ApiResponse.error("Authentication required")
+                                ApiResponse.error("Authentication required",401)
                         );
                     })
                     .accessDeniedHandler((request, response, accessDeniedException) -> {
@@ -65,7 +65,7 @@ public class SecurityConfig {
                         response.setContentType("application/json");
                         objectMapper.writeValue(
                                 response.getWriter(),
-                                ApiResponse.error("Access denied")
+                                ApiResponse.error("Access denied",403)
                         );
                     })
 

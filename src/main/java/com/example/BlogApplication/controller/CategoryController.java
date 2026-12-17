@@ -27,7 +27,7 @@ public class CategoryController {
     @PostMapping
     public ResponseEntity<ApiResponse<CategoryResponse>> createCategory(@Valid @RequestBody CategoryRequest categoryRequest){
         CategoryResponse categoryResponse = categoryService.createCategory(categoryRequest);
-        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("Category created successfully",categoryResponse));
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("Category created successfully",201,categoryResponse));
     }
     @PreAuthorize("hasAnyRole('ADMIN','AUTHOR','USER')")
     @GetMapping
@@ -41,18 +41,18 @@ public class CategoryController {
         Sort sort1 = Sort.by(Sort.Direction.valueOf(direction.toUpperCase()),sort);
         Pageable pageable = PageRequest.of(page, size,sort1);
         Page<CategoryResponse> cat= categoryService.getAllCategories(pageable);
-        return ResponseEntity.ok(ApiResponse.success("Category retrieved successfully",cat));
+        return ResponseEntity.ok(ApiResponse.success("Category retrieved successfully",200,cat));
     }
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<CategoryResponse>> updateCategory(@PathVariable UUID id, @Valid @RequestBody CategoryRequest request){
         CategoryResponse cat = categoryService.updateCategory(id,request);
-        return ResponseEntity.ok(ApiResponse.success("Category updated successfully",cat));
+        return ResponseEntity.ok(ApiResponse.success("Category updated successfully",200,cat));
     }
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteCat(@PathVariable UUID id){
         categoryService.deleteCategory(id);
-        return ResponseEntity.ok(ApiResponse.success("Category deleted successfully",null));
+        return ResponseEntity.ok(ApiResponse.success("Category deleted successfully",200,null));
     }
 }

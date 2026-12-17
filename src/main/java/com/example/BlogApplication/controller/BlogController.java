@@ -19,8 +19,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContext;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -43,7 +41,7 @@ public class BlogController {
             imageName = fileStorageService.store(image);
         }
         BlogResponse blog = blogService.createBlog(request,imageName);
-        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("Blog created successfully",blog));
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("Blog created successfully",201,blog));
     }
     @PreAuthorize("hasAnyRole('ADMIN','AUTHOR','USER')")
     @GetMapping("/images/{filename}")
@@ -64,80 +62,79 @@ public class BlogController {
         Sort sort1 = Sort.by(Sort.Direction.valueOf(direction.toUpperCase()),sort);
         Pageable pageable = PageRequest.of(page, size,sort1);
         Page<BlogResponse> blogs = blogService.getALLBlogsSort(pageable);
-        return ResponseEntity.ok(ApiResponse.success("Blogs retrieved successfully",blogs));
+        return ResponseEntity.ok(ApiResponse.success("Blogs retrieved successfully",200,blogs));
     }
     @PreAuthorize("hasAnyRole('ADMIN','AUTHOR','USER')")
     @GetMapping("/{id}")
     public ResponseEntity<ApiResponse<BlogResponse>> getBlogById(@PathVariable UUID id){
         BlogResponse blog = blogService.getBlogById(id);
-        return ResponseEntity.ok(ApiResponse.success("Blogs retrieved successfully",blog));
+        return ResponseEntity.ok(ApiResponse.success("Blogs retrieved successfully",200,blog));
     }
     @PreAuthorize("hasAnyRole('ADMIN','AUTHOR')")
     @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<BlogResponse>> updateBlog(@PathVariable UUID id, @RequestPart("blog") @Valid BlogRequest request, @RequestPart(value = "image", required = false) MultipartFile image) {
         BlogResponse blog = blogService.updateBlog(id, request, image);
-        return ResponseEntity.ok(
-                ApiResponse.success("Blog updated successfully", blog)
+        return ResponseEntity.ok(ApiResponse.success("Blog updated successfully",200,blog)
         );
     }
     @PreAuthorize("hasAnyRole('ADMIN','AUTHOR')")
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteBlog(@PathVariable UUID id){
         blogService.deleteBlog(id);
-        return ResponseEntity.ok(ApiResponse.success("Blog deleted successfully",null));
+        return ResponseEntity.ok(ApiResponse.success("Blog deleted successfully",200,null));
     }
     @PreAuthorize("hasAnyRole('ADMIN', 'AUTHOR', 'USER')")
     @PutMapping("/{id}/favourite")
     public ResponseEntity<ApiResponse<BlogResponse>> markFavBlogs(@PathVariable UUID id){
         BlogResponse blog =blogService.markFavBlogs(id);
-        return ResponseEntity.ok(ApiResponse.success("Blog marked as favourite successfully",blog));
+        return ResponseEntity.ok(ApiResponse.success("Blog marked as favourite successfully",200,blog));
     }
     @PreAuthorize("hasAnyRole('ADMIN', 'AUTHOR', 'USER')")
     @GetMapping("/favourites")
     public ResponseEntity<ApiResponse<Page<BlogResponse>>> favPagination (@RequestParam (defaultValue = "0") int page,@RequestParam (defaultValue = "2") int size){
         Pageable pageable = PageRequest.of(page,size);
         Page<BlogResponse> blog = blogService.paginationGetFav(pageable);
-        return ResponseEntity.ok(ApiResponse.success("Favourite blogs retrieved successfully",blog));
+        return ResponseEntity.ok(ApiResponse.success("Favourite blogs retrieved successfully",200,blog));
     }
     @PreAuthorize("hasAnyRole('ADMIN', 'AUTHOR', 'USER')")
     @PutMapping("/{id}/unfavourite")
     public ResponseEntity<ApiResponse<BlogResponse>> removeFromFav(@PathVariable UUID id){
         BlogResponse blog = blogService.removeFromFav(id);
-        return ResponseEntity.ok(ApiResponse.success("Removed from favourite",blog));
+        return ResponseEntity.ok(ApiResponse.success("Removed from favourite",200,blog));
     }
     @PreAuthorize("hasAnyRole('ADMIN','AUTHOR','USER')")
     @GetMapping("/search")
     public ResponseEntity<ApiResponse<Page<BlogResponse>>> searchBlogs(@RequestParam String keyword,@RequestParam (defaultValue = "0")int page, @RequestParam (defaultValue = "5") int size){
         Pageable pageable = PageRequest.of(page,size);
         Page<BlogResponse> blog= blogService.searchBlogs(keyword,pageable);
-        return ResponseEntity.ok(ApiResponse.success("Blogs searched successfully",blog));
+        return ResponseEntity.ok(ApiResponse.success("Blogs searched successfully",200,blog));
     }
     @PreAuthorize("hasAnyRole('ADMIN','AUTHOR','USER')")
     @GetMapping("/category/{name}")
     public ResponseEntity<ApiResponse<Page<BlogResponse>>> CategoryPagination (@RequestParam (defaultValue = "0") int page,@RequestParam(defaultValue = "2") int size,@PathVariable String name){
         Pageable pageable = PageRequest.of(page,size);
         Page<BlogResponse> blog = blogService.getByCategory(name,pageable);
-        return ResponseEntity.ok(ApiResponse.success("Blogs retrieved by category successfully",blog));
+        return ResponseEntity.ok(ApiResponse.success("Blogs retrieved by category successfully",200,blog));
     }
     @PreAuthorize("hasAnyRole('ADMIN','AUTHOR','USER')")
     @GetMapping("/status")
     public ResponseEntity<ApiResponse<Page<BlogResponse>>> searchByStatus(BlogStatus blogStatus,@RequestParam (defaultValue = "0") int page , @RequestParam (defaultValue = "5") int size){
         Pageable pageable = PageRequest.of(page,size);
         Page<BlogResponse> blog = blogService.getByStatus(blogStatus,pageable);
-        return ResponseEntity.ok(ApiResponse.success("Blogs retrieved by status successfully",blog));
+        return ResponseEntity.ok(ApiResponse.success("Blogs retrieved by status successfully",200,blog));
     }
     @PreAuthorize("hasAnyRole('USER')")
     @PutMapping("/{id}/like")
     public ResponseEntity<ApiResponse<BlogResponse>> likeBlog(@PathVariable UUID id){
         BlogResponse blog = blogService.likeBlog(id);
-        return ResponseEntity.ok(ApiResponse.success("Blog liked successfully",blog));
+        return ResponseEntity.ok(ApiResponse.success("Blog liked successfully",200,blog));
     }
 
     @PreAuthorize("hasAnyRole('USER')")
     @PutMapping("/{id}/unlike")
     public ResponseEntity<ApiResponse<BlogResponse>> unlikeBlog(@PathVariable UUID id){
         BlogResponse blog = blogService.unlikeBlog(id);
-        return ResponseEntity.ok(ApiResponse.success("Blog unliked successfully",blog));
+        return ResponseEntity.ok(ApiResponse.success("Blog unliked successfully",200,blog));
     }
     @PreAuthorize("hasAnyRole('ADMIN','AUTHOR','USER')")
     @GetMapping("/tags/{tagName}")
@@ -151,7 +148,7 @@ public class BlogController {
         Sort sort1 = Sort.by(Sort.Direction.valueOf(direction.toUpperCase()),sort);
         Pageable pageable = PageRequest.of(page,size,sort1);
         Page<BlogResponse> blog = blogService.getByTag(tagName,pageable);
-        return ResponseEntity.ok(ApiResponse.success("Blogs retrieved by tag",blog));
+        return ResponseEntity.ok(ApiResponse.success("Blogs retrieved by tag",200,blog));
     }
 
     @PreAuthorize("hasAnyRole('ADMIN','AUTHOR','USER')")

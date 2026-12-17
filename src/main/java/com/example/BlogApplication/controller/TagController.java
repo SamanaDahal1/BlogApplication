@@ -26,7 +26,7 @@ public class TagController {
     @PostMapping
     public ResponseEntity<ApiResponse<TagResponse>> createTag (@Valid @RequestBody TagRequest request){
         TagResponse response =tagService.createTag(request);
-        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("Tag created successfully",response));
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("Tag created successfully",201,response));
     }
     @PreAuthorize("hasAnyRole('ADMIN','AUTHOR','USER')")
     @GetMapping
@@ -40,19 +40,19 @@ public class TagController {
         Sort sort1 = Sort.by(Sort.Direction.valueOf(direction.toUpperCase()),sort);
         Pageable pageable = PageRequest.of(page, size,sort1);
         Page<TagResponse> tag= tagService.getAllTags(pageable);
-        return ResponseEntity.ok(ApiResponse.success("Tag retrieved successfully",tag));
+        return ResponseEntity.ok(ApiResponse.success("Tag retrieved successfully",200,tag));
     }
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/{id}")
     public ResponseEntity<ApiResponse<TagResponse>> updateTag(@PathVariable UUID id, @Valid @RequestBody TagRequest request){
         TagResponse tag = tagService.updateTag(id,request);
-        return ResponseEntity.ok(ApiResponse.success("Tag updated successfully",tag));
+        return ResponseEntity.ok(ApiResponse.success("Tag updated successfully",200,tag));
     }
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteTag(@PathVariable UUID id){
         tagService.deleteTag(id);
-        return ResponseEntity.ok(ApiResponse.success("Tag deleted successfully",null));
+        return ResponseEntity.ok(ApiResponse.success("Tag deleted successfully",200,null));
     }
 }
 

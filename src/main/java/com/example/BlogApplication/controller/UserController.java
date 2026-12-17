@@ -26,19 +26,19 @@ public class UserController {
     @PutMapping("/{id}/role")
     public ResponseEntity<ApiResponse<RegisterResponse>> updateRole(@PathVariable UUID id, @Valid @RequestBody RoleUpdateRequest request){
         RegisterResponse response=userService.updateUserRole(id,request);
-        return ResponseEntity.ok(ApiResponse.success("Role of user update successfully",response));
+        return ResponseEntity.ok(ApiResponse.success("Role of user update successfully",200,response));
     }
     @PreAuthorize("hasAnyRole('ADMIN','AUTHOR','USER')")
     @PutMapping("/profile/image")
     public ResponseEntity<ApiResponse<RegisterResponse>> updateProfileImage(@RequestPart("image")MultipartFile image){
         RegisterResponse response = userService.updateProfileImage(image);
-        return ResponseEntity.ok(ApiResponse.success("Profile image updated successfully",response));
+        return ResponseEntity.ok(ApiResponse.success("Profile image updated successfully",200,response));
     }
     @PreAuthorize("hasAnyRole('ADMIN','AUTHOR','USER')")
     @DeleteMapping("/profile/image")
     public ResponseEntity<ApiResponse<RegisterResponse>> deleteProfileImage(){
         RegisterResponse response = userService.deleteProfileImage();
-        return ResponseEntity.ok(ApiResponse.success("Profile image deleted successfully ",response));
+        return ResponseEntity.ok(ApiResponse.success("Profile image deleted successfully ",200,response));
     }
     @PreAuthorize("hasAnyRole('ADMIN','AUTHOR','USER')")
     @GetMapping("/profile/image/{filename}")
@@ -51,13 +51,13 @@ public class UserController {
     @DeleteMapping("/me")
     public ResponseEntity<ApiResponse<Void>> deleteMyAccount(){
         userService.deleteUser(null);
-        return ResponseEntity.ok(ApiResponse.success("Account deleted successfully",null));
+        return ResponseEntity.ok(ApiResponse.success("Account deleted successfully",200,null));
     }
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteByAdmin(@PathVariable UUID id){
         userService.deleteUser(id);
-        return ResponseEntity.ok(ApiResponse.success("Account deleted successfully",null));
+        return ResponseEntity.ok(ApiResponse.success("Account deleted successfully",200,null));
     }
 
 

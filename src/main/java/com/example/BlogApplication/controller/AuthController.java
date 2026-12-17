@@ -20,12 +20,12 @@ public class AuthController {
     @PostMapping(value = "/register",consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<RegisterResponse>> registerResponse (@Valid @RequestPart("request") RegisterRequest request, @RequestPart(value = "image",required = false) MultipartFile image){
         RegisterResponse response =userService.register(request,image);
-        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("User register successfully",response));
+        return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("User register successfully",201,response));
     }
     @PostMapping("/login")
     public ResponseEntity<ApiResponse<LoginResponse>> login (@Valid @RequestBody LoginRequest request, HttpServletRequest httpRequest){
         String ipAddress = httpRequest.getRemoteAddr();
        LoginResponse loginResponse= userService.login(request,ipAddress);
-       return ResponseEntity.ok(ApiResponse.success("Login in successfully",loginResponse));
+       return ResponseEntity.ok(ApiResponse.success("Login in successfully",200,loginResponse));
     }
 }
