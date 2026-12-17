@@ -75,7 +75,7 @@ public class PdfService {
                     contentStream.drawImage(imageXObject, margin, yPosition - imageHeight, usableWidth, imageHeight);
                     yPosition -= imageHeight;
                 }
-                yPosition -= 55;
+                yPosition -= 25;
 
                 List<String> lines = wrapText(blog.getContent(),bodyFont,12,usableWidth);
                 contentStream.beginText();
