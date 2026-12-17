@@ -159,7 +159,7 @@ public class BlogController {
     public ResponseEntity<byte[]> downloadPdf(@PathVariable UUID id) {
         Blog blog = blogService.getBlogForPdf(id);
         byte[] pdfBytes = pdfService.generateBlogPdf(blog);
-        return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"blog-" + id + ".pdf\"").contentType(MediaType.APPLICATION_PDF).body(pdfBytes);
+        return ResponseEntity.ok().header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"blog-" + blog.getTitle().replaceAll("[\\\\/:*?\"<>|]", "_").replace(" ","_")+ ".pdf\"").contentType(MediaType.APPLICATION_PDF).body(pdfBytes);
     }
 
 }
