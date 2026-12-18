@@ -2,15 +2,15 @@ package com.example.BlogApplication.repository;
 
 import com.example.BlogApplication.entity.Blog;
 import com.example.BlogApplication.entity.BlogStatus;
-import com.example.BlogApplication.entity.Favourite;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Optional;
 import java.util.UUID;
 
 /*
@@ -44,5 +44,13 @@ public interface BlogRepository extends JpaRepository <Blog, UUID>{
     @Query("select b from Blog b where b.blogStatus = :published and (lower(b.title) like lower(concat('%', :keyword, '%')) or b.content like concat('%', :keyword, '%') or lower(b.user.name) like lower(concat('%', :keyword, '%')))")
     Page<Blog> searchPublishedBlogs(@Param("published") BlogStatus published, @Param("keyword") String keyword, Pageable pageable);
 
-
+    Optional<Blog> findByIdAndBlogStatus(UUID id, BlogStatus blogStatus);
+    @Query("SELECT b.blogStatus FROM Blog b WHERE b.id = :id")
+    Optional<BlogStatus> findBlogStatusById(@Param("id") UUID id);
+    @Modifying
+    @Transactional
+    @Query("UPDATE Blog b SET b.views = COALESCE(b.views, 0) + 1 WHERE b.id = :id")
+    int incrementViews(@Param("id") UUID id);
+    @Query("SELECT b.blogStatus AS blogStatus, b.user.email AS ownerEmail,b.views AS view FROM Blog b WHERE b.id = :id")
+    Optional<BlogAccessInfo> findAccessInfoById(@Param("id") UUID id);
 }
