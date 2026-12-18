@@ -2,6 +2,7 @@ package com.example.BlogApplication.service;
 
 import com.example.BlogApplication.dto.BlogRequest;
 import com.example.BlogApplication.dto.BlogResponse;
+import com.example.BlogApplication.dto.CachedBlogResponse;
 import com.example.BlogApplication.dto.TagResponse;
 import com.example.BlogApplication.entity.*;
 import com.example.BlogApplication.exception.ResourceNotFoundException;
@@ -15,8 +16,6 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -32,6 +31,7 @@ public class BlogService {
     private final FavouriteRepository favouriteRepository;
     private final BlogLikeRepository blogLikeRepository;
     private  final FileStorageService fileStorageService;
+    private final BlogCacheService blogCacheService;
 
     private Blog findById(UUID id){
        return blogRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Blog not found: " + id));
@@ -67,6 +67,16 @@ public class BlogService {
             throw new AccessDeniedException("You can only manage your own blogs");
 
         }
+    }
+    private BlogResponse populateDynamicFields(BlogResponse response, UUID id) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
+        User user = userRepository.findByEmail(email).orElseThrow(() -> new ResourceNotFoundException("User not found"));
+        response.setFavCount(favouriteRepository.countByBlog_Id(id));
+        response.setFav(favouriteRepository.existsByUser_IdAndBlog_Id(user.getId(), id));
+        response.setLikes(blogLikeRepository.countByBlog_Id(id));
+        response.setLiked(blogLikeRepository.existsByUser_IdAndBlog_Id(user.getId(), id));
+        return response;
     }
     public BlogResponse response (Blog blog){
         BlogResponse blogResponse = mapper.map(blog,BlogResponse.class);
@@ -123,18 +133,24 @@ public class BlogService {
         return blog.map(this::response);
     }
 
-    public BlogResponse getBlogById(UUID id)  {
-        Blog blog=findById(id);
-        checkBlogVisibility(blog);
+    public BlogResponse getBlogById(UUID id) {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String email = authentication.getName();
-        Blog blog1;
-        boolean isOwner=email.equalsIgnoreCase(blog.getUser().getEmail());
-        if(!isOwner){
-            blog.setViews(blog.getViews() + 1);
+        BlogAccessInfo accessInfo = blogRepository.findAccessInfoById(id).orElseThrow(() -> new ResourceNotFoundException("Blog not found: " + id));
+        if (accessInfo.getBlogStatus() != BlogStatus.PUBLISHED) {
+            Blog blog = findById(id);
+            checkBlogVisibility(blog);
+            return response(blog);
         }
-        blog1= blogRepository.save(blog);
-        return  response(blog1);
+        boolean isOwner = email.equalsIgnoreCase(accessInfo.getOwnerEmail());
+        if (!isOwner) {
+            blogRepository.incrementViews(id);
+            accessInfo = blogRepository.findAccessInfoById(id).orElseThrow(() -> new ResourceNotFoundException("Blog not found: " + id));
+        }
+        CachedBlogResponse cached = blogCacheService.getPublishedBlog(id);
+        BlogResponse blogResponse = mapper.map(cached, BlogResponse.class);
+        blogResponse.setViews(accessInfo.getViews());
+        return populateDynamicFields(blogResponse, id);
     }
 
     public BlogResponse updateBlog(UUID id, BlogRequest blogRequest, MultipartFile image) {
