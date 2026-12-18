@@ -150,6 +150,7 @@ public class BlogService {
         CachedBlogResponse cached = blogCacheService.getPublishedBlog(id);
         BlogResponse blogResponse = mapper.map(cached, BlogResponse.class);
         blogResponse.setViews(accessInfo.getViews());
+        blogResponse.setBlogStatus(BlogStatus.PUBLISHED);
         return populateDynamicFields(blogResponse, id);
     }
 
