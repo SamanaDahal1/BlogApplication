@@ -1,5 +1,6 @@
 package com.example.BlogApplication.service;
 
+import com.example.BlogApplication.document.BlogDocument;
 import com.example.BlogApplication.dto.BlogRequest;
 import com.example.BlogApplication.dto.BlogResponse;
 import com.example.BlogApplication.dto.TagResponse;
@@ -15,10 +16,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.multipart.MultipartFile;
-import java.util.HashSet;
-import java.util.Optional;
-import java.util.Set;
-import java.util.UUID;
+
+import java.time.LocalDateTime;
+import java.util.*;
 import java.util.stream.Collectors;
 
 
@@ -33,6 +33,7 @@ public class BlogService {
     private final FavouriteRepository favouriteRepository;
     private final BlogLikeRepository blogLikeRepository;
     private  final FileStorageService fileStorageService;
+    private final BlogSearchRepository blogSearchRepository;
 
     private Blog findById(UUID id){
        return blogRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Blog not found: " + id));
@@ -68,6 +69,28 @@ public class BlogService {
             throw new AccessDeniedException("You can only manage your own blogs");
 
         }
+    }
+    private BlogDocument convertToDoc(Blog blog){
+        String id = String.valueOf(blog.getId());
+        String title = blog.getTitle();
+        String author = blog.getUser().getName();
+        String category = blog.getCategory() !=null?blog.getCategory().getName() : null;
+        String content = blog.getContent();
+        List<String> tags = blog.getTags().stream()
+                .map(Tag::getName)
+                .toList();
+        String status = blog.getBlogStatus() != null ? blog.getBlogStatus().name() : null;
+        LocalDateTime createdAt = blog.getCreatedAt();
+        BlogDocument doc = new BlogDocument();
+        doc.setId(id);
+        doc.setTitle(title);
+        doc.setAuthor(author);
+        doc.setCategory(category);
+        doc.setContent(content);
+        doc.setTags(tags);
+        doc.setStatus(status);
+        doc.setCreatedAt(createdAt);
+        return doc;
     }
     public BlogResponse response (Blog blog){
         BlogResponse blogResponse = mapper.map(blog,BlogResponse.class);
@@ -298,4 +321,5 @@ public class BlogService {
         checkBlogVisibility(blog);
         return blog;
     }
+
 }
