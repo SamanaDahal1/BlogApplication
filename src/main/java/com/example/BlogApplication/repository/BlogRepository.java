@@ -51,6 +51,5 @@ public interface BlogRepository extends JpaRepository <Blog, UUID>{
     @Transactional
     @Query("UPDATE Blog b SET b.views = COALESCE(b.views, 0) + 1 WHERE b.id = :id")
     int incrementViews(@Param("id") UUID id);
-    @Query("SELECT b.blogStatus AS blogStatus, b.user.email AS ownerEmail,b.views AS view FROM Blog b WHERE b.id = :id")
-    Optional<BlogAccessInfo> findAccessInfoById(@Param("id") UUID id);
+    @Query("SELECT b.blogStatus AS blogStatus, b.user.email AS ownerEmail, b.views AS views FROM Blog b WHERE b.id = :id")    Optional<BlogAccessInfo> findAccessInfoById(@Param("id") UUID id);
 }

@@ -9,6 +9,7 @@ import com.example.BlogApplication.exception.ResourceNotFoundException;
 import com.example.BlogApplication.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.Authentication;
@@ -153,7 +154,7 @@ public class BlogService {
         blogResponse.setBlogStatus(BlogStatus.PUBLISHED);
         return populateDynamicFields(blogResponse, id);
     }
-
+    @CacheEvict (value = "publishedBlogs",key ="#id" )
     public BlogResponse updateBlog(UUID id, BlogRequest blogRequest, MultipartFile image) {
         Blog blog = findById(id);
         checkBlogOwner(blog);
@@ -177,7 +178,7 @@ public class BlogService {
         }
         return response(blog1);
     }
-
+    @CacheEvict(value = "publishedBlogs", key = "#id")
     public void deleteBlog(UUID id) {
         Blog blog = findById(id);
         checkBlogOwner(blog);
