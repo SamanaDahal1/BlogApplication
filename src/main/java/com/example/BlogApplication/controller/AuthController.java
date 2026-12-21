@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -43,6 +44,11 @@ public class AuthController {
         if (authorizationToken != null && authorizationToken.startsWith("Bearer ")) {
             String token = authorizationToken.substring(7);
             try {
+                String authenticatedEmail = SecurityContextHolder.getContext().getAuthentication().getName();
+                String tokenEmail = jwtService.extractEmail(token);
+                if(!authenticatedEmail.equalsIgnoreCase(tokenEmail)){
+                    return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ApiResponse.error("Access Denied",403));
+                }
                 Date date = jwtService.extractExpiration(token);
                 boolean checkTakeRedis = blacklistService.isBlacklisted(token);
                 if (!checkTakeRedis) {
