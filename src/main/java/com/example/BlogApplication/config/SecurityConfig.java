@@ -34,13 +34,15 @@ public class SecurityConfig {
     private final ObjectMapper objectMapper;
     @Bean
      public SecurityFilterChain filterChain (HttpSecurity http) throws Exception{
-    http.csrf(AbstractHttpConfigurer::disable)
+        http.csrf(AbstractHttpConfigurer::disable)
             .cors(cors->cors.configurationSource(corsConfiguration()))
-            .authorizeHttpRequests(req -> req.requestMatchers(
+            .authorizeHttpRequests(req -> req.requestMatchers("/api/auth/logout").authenticated()
+                    .requestMatchers(
                             "/api/auth/**",
                             "/swagger-ui/**",
                             "/v3/api-docs/**"
-                    )                    .permitAll()
+                    )
+                    .permitAll()
                     .anyRequest()
                     .authenticated())
                     .sessionManagement(session->session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
