@@ -1,7 +1,10 @@
 package com.example.BlogApplication.controller;
 
 import com.example.BlogApplication.dto.*;
+import com.example.BlogApplication.security.JwtService;
+import com.example.BlogApplication.service.TokenBlacklistService;
 import com.example.BlogApplication.service.UserService;
+import io.jsonwebtoken.JwtException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -11,11 +14,17 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Date;
+
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
 public class AuthController {
     private final UserService userService;
+    private final JwtService jwtService;
+    private final TokenBlacklistService blacklistService;
 
     @PostMapping(value = "/register",consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<RegisterResponse>> registerResponse (@Valid @RequestPart("request") RegisterRequest request, @RequestPart(value = "image",required = false) MultipartFile image){
@@ -27,5 +36,25 @@ public class AuthController {
         String ipAddress = httpRequest.getRemoteAddr();
        LoginResponse loginResponse= userService.login(request,ipAddress);
        return ResponseEntity.ok(ApiResponse.success("Login in successfully",200,loginResponse));
+    }
+    @PostMapping("/logout")
+    public ResponseEntity<ApiResponse<Void>> logout(HttpServletRequest httpRequest) {
+        String authorizationToken = httpRequest.getHeader("Authorization");
+        if (authorizationToken != null && authorizationToken.startsWith("Bearer ")) {
+            String token = authorizationToken.substring(7);
+            try {
+                Date date = jwtService.extractExpiration(token);
+                boolean checkTakeRedis = blacklistService.isBlacklisted(token);
+                if (!checkTakeRedis) {
+                    Duration remainingTime = Duration.between(Instant.now(), date.toInstant());
+                    blacklistService.blacklistToken(token, remainingTime);
+                }
+                return ResponseEntity.ok(ApiResponse.success("Successfully logout", 200, null));
+            } catch (JwtException | IllegalArgumentException e) {
+                return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiResponse.error("Log in again or attach valid credentials", 401));
+
+            }
+        }
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiResponse.error("Log in again or attach valid credentials", 401));
     }
 }
