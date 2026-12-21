@@ -60,4 +60,12 @@ public class JwtService {
 
         return emailMatch && notExpired;
     }
+     public Date extractExpiration(String token){
+            return Jwts.parser()
+                    .verifyWith((SecretKey) getSignKey())
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload()
+                    .getExpiration();
+     }
 }
