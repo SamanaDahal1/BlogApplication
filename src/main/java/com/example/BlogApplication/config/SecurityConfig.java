@@ -36,9 +36,9 @@ public class SecurityConfig {
      public SecurityFilterChain filterChain (HttpSecurity http) throws Exception{
         http.csrf(AbstractHttpConfigurer::disable)
             .cors(cors->cors.configurationSource(corsConfiguration()))
-            .authorizeHttpRequests(req -> req.requestMatchers("/api/auth/logout").authenticated()
+            .authorizeHttpRequests(req -> req.requestMatchers("/api/v1/auth/logout").authenticated()
                     .requestMatchers(
-                            "/api/auth/**",
+                            "/api/v1/auth/**",
                             "/swagger-ui/**",
                             "/v3/api-docs/**"
                     )
