@@ -310,10 +310,26 @@ public class BlogService {
         blogLikeRepository.delete(blogLike);
         return response(blog);
     }
+    public Page<BlogResponse> getMyLikedBlogs(Pageable pageable){
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
+        User user = userRepository.findByEmail(email).orElseThrow(()->new ResourceNotFoundException("User not found"));
+        boolean isAuthorOrAdmin = authentication.getAuthorities().stream()
+                .anyMatch(authority -> authority.getAuthority().equalsIgnoreCase("ROLE_AUTHOR") || authority.getAuthority().equalsIgnoreCase("ROLE_ADMIN"));
+        Page<BlogLike> likes ;
+        if(isAuthorOrAdmin){
+            likes=blogLikeRepository.findVisibleLikesForAuthorOrAdmin(user.getId(),BlogStatus.PUBLISHED,BlogStatus.DRAFT,email,pageable);
+        }
+        else {
+            likes= blogLikeRepository.findByUser_IdAndBlog_BlogStatus(user.getId(),BlogStatus.PUBLISHED,pageable);
+        }
+        return likes.map(blogLike-> response(blogLike.getBlog()));
+    }
     public Blog getBlogForPdf(UUID id) {
         Blog blog = findById(id);
         checkBlogVisibility(blog);
         return blog;
     }
+
 
 }
