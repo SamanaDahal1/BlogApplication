@@ -14,6 +14,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -111,5 +112,33 @@ public class BlogControllerV2 {
         response.setTags(blog.getTags());
         response.setCoverImagePath(blog.getCoverImagePath());
         return ResponseEntity.status(HttpStatus.CREATED).body(ApiResponse.success("Blog created successfully", 201, response));
+    }
+    @PreAuthorize("hasAnyRole('ADMIN','AUTHOR')")
+    @PutMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ApiResponse<BlogResponseV2>> updateBlog(@PathVariable UUID id, @RequestPart("blog") @Valid BlogRequestV2 request, @RequestPart(value = "image", required = false) MultipartFile image) {
+        BlogRequest blogRequest = new BlogRequest();
+        blogRequest.setTitle(request.getBlogTitle());
+        blogRequest.setContent(request.getContent());
+        blogRequest.setCategory(request.getCategory());
+        blogRequest.setBlogStatus(request.getBlogStatus());
+        blogRequest.setTagIds(request.getTagIds());
+        BlogResponse blog = blogService.updateBlog(id, blogRequest, image);
+        BlogResponseV2 response = new BlogResponseV2();
+        response.setBlogId(blog.getId());
+        response.setBlogTitle(blog.getTitle());
+        response.setAuthorName(blog.getAuthor());
+        response.setContent(blog.getContent());
+        response.setCreatedAt(blog.getCreatedAt());
+        response.setFav(blog.isFav());
+        response.setFavCount(blog.getFavCount());
+        response.setCategory(blog.getCategory());
+        response.setViews(blog.getViews());
+        response.setBlogStatus(blog.getBlogStatus());
+        response.setLikes(blog.getLikes());
+        response.setLiked(blog.isLiked());
+        response.setTags(blog.getTags());
+        response.setCoverImagePath(blog.getCoverImagePath());
+        return ResponseEntity.ok(ApiResponse.success("Blog updated successfully",200,response)
+        );
     }
 }
