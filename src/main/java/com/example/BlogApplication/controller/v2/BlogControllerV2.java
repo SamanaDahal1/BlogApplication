@@ -1,0 +1,77 @@
+package com.example.BlogApplication.controller.v2;
+
+import com.example.BlogApplication.dto.ApiResponse;
+import com.example.BlogApplication.dto.BlogResponse;
+import com.example.BlogApplication.dto.v2.BlogResponseV2;
+import com.example.BlogApplication.service.BlogService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/v2/blogs")
+@RequiredArgsConstructor
+public class BlogControllerV2 {
+    private final BlogService blogService;
+
+    @PreAuthorize("hasAnyRole('ADMIN','AUTHOR','USER')")
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiResponse<BlogResponseV2>> getBlogById(@PathVariable UUID id){
+        BlogResponse blog = blogService.getBlogById(id);
+        BlogResponseV2 response = new BlogResponseV2();
+        response.setBlogId(blog.getId());
+        response.setBlogTitle(blog.getTitle());
+        response.setAuthorName(blog.getAuthor());
+        response.setContent(blog.getContent());
+        response.setCreatedAt(blog.getCreatedAt());
+        response.setFav(blog.isFav());
+        response.setFavCount(blog.getFavCount());
+        response.setCategory(blog.getCategory());
+        response.setViews(blog.getViews());
+        response.setBlogStatus(blog.getBlogStatus());
+        response.setLikes(blog.getLikes());
+        response.setLiked(blog.isLiked());
+        response.setTags(blog.getTags());
+        response.setCoverImagePath(blog.getCoverImagePath());
+        return ResponseEntity.ok(ApiResponse.success("Blogs retrieved successfully",200,response));
+    }
+    @PreAuthorize("hasAnyRole('ADMIN','AUTHOR','USER')")
+    @GetMapping
+    public ResponseEntity<ApiResponse<Page<BlogResponseV2>>> paginationList(@RequestParam(defaultValue = "0")int page, @RequestParam (defaultValue = "5") int size , @RequestParam(defaultValue = "createdAt") String sort, @RequestParam(defaultValue = "DESC") String direction){
+        if(!direction.equalsIgnoreCase("ASC")&&(!direction.equalsIgnoreCase("DESC"))){
+            throw new IllegalArgumentException("Invalid sort direction");
+        }
+        if(!sort.equalsIgnoreCase("author")&&(!sort.equalsIgnoreCase("title")&&(!sort.equalsIgnoreCase("createdAt")))){
+            throw  new IllegalArgumentException("Invalid sort entity");
+        }
+        Sort sort1 = Sort.by(Sort.Direction.valueOf(direction.toUpperCase()),sort);
+        Pageable pageable = PageRequest.of(page, size,sort1);
+        Page<BlogResponse> blogV1 = blogService.getALLBlogsSort(pageable);
+        Page<BlogResponseV2>blogV2 = blogV1.map(blog->{
+            BlogResponseV2 response = new BlogResponseV2();
+            response.setBlogId(blog.getId());
+            response.setBlogTitle(blog.getTitle());
+            response.setAuthorName(blog.getAuthor());
+            response.setContent(blog.getContent());
+            response.setCreatedAt(blog.getCreatedAt());
+            response.setFav(blog.isFav());
+            response.setFavCount(blog.getFavCount());
+            response.setCategory(blog.getCategory());
+            response.setViews(blog.getViews());
+            response.setBlogStatus(blog.getBlogStatus());
+            response.setLikes(blog.getLikes());
+            response.setLiked(blog.isLiked());
+            response.setTags(blog.getTags());
+            response.setCoverImagePath(blog.getCoverImagePath());
+            return response;
+        });
+        return ResponseEntity.ok(ApiResponse.success("Blogs retrieved successfully",200,blogV2));
+    }
+}
