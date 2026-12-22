@@ -123,18 +123,25 @@ public class BlogController {
         Page<BlogResponse> blog = blogService.getByStatus(blogStatus,pageable);
         return ResponseEntity.ok(ApiResponse.success("Blogs retrieved by status successfully",200,blog));
     }
-    @PreAuthorize("hasAnyRole('USER')")
+    @PreAuthorize("hasRole('USER')")
     @PutMapping("/{id}/like")
     public ResponseEntity<ApiResponse<BlogResponse>> likeBlog(@PathVariable UUID id){
         BlogResponse blog = blogService.likeBlog(id);
         return ResponseEntity.ok(ApiResponse.success("Blog liked successfully",200,blog));
     }
 
-    @PreAuthorize("hasAnyRole('USER')")
+    @PreAuthorize("hasRole('USER')")
     @PutMapping("/{id}/unlike")
     public ResponseEntity<ApiResponse<BlogResponse>> unlikeBlog(@PathVariable UUID id){
         BlogResponse blog = blogService.unlikeBlog(id);
         return ResponseEntity.ok(ApiResponse.success("Blog unliked successfully",200,blog));
+    }
+    @PreAuthorize("hasRole('USER')")
+    @GetMapping("/liked")
+    public ResponseEntity<ApiResponse<Page<BlogResponse>>> likedPagination (@RequestParam (defaultValue = "0") int page,@RequestParam (defaultValue = "2") int size){
+        Pageable pageable = PageRequest.of(page,size);
+        Page<BlogResponse> blog = blogService.getMyLikedBlogs(pageable);
+        return ResponseEntity.ok(ApiResponse.success("Liked blogs retrieved successfully",200,blog));
     }
     @PreAuthorize("hasAnyRole('ADMIN','AUTHOR','USER')")
     @GetMapping("/tags/{tagName}")
