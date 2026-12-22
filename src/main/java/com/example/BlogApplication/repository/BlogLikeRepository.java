@@ -15,8 +15,5 @@ public interface BlogLikeRepository extends JpaRepository<BlogLike, UUID> {
     boolean existsByUser_IdAndBlog_Id(UUID userId, UUID blogId);
     Optional<BlogLike> findByUser_IdAndBlog_Id(UUID userId, UUID blogId);
     long countByBlog_Id(UUID blogId);
-    @Query("select bl from BlogLike bl where bl.user.id = :userId and (bl.blog.blogStatus = :published or (bl.blog.blogStatus = :draft and bl.blog.user.email = :email))")
-    Page<BlogLike> findVisibleLikesForAuthorOrAdmin(@Param("userId") UUID userId, @Param("published") BlogStatus published, @Param("draft") BlogStatus draft, @Param("email") String email, Pageable pageable);
     Page<BlogLike> findByUser_IdAndBlog_BlogStatus(UUID userId, BlogStatus blogStatus, Pageable pageable);
-
 }
