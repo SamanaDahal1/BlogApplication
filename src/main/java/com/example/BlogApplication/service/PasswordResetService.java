@@ -5,6 +5,7 @@ import com.example.BlogApplication.entity.PasswordResetToken;
 import com.example.BlogApplication.entity.User;
 import com.example.BlogApplication.repository.PasswordResetTokenRepository;
 import com.example.BlogApplication.repository.UserRepository;
+import jakarta.mail.MessagingException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -23,7 +24,7 @@ public class PasswordResetService {
     private final EmailService emailService;
 
     @Transactional
-    public void requestPasswordReset(String email) {
+    public void requestPasswordReset(String email) throws MessagingException {
         Optional<User> optionalUser = userRepository.findByEmail(email);
         if (optionalUser.isEmpty()) {
             return;
@@ -41,8 +42,19 @@ public class PasswordResetService {
         resetToken.setOtpHash(otpHash);
         resetToken.setExpiryTime(LocalDateTime.now().plusMinutes(5));
         tokenRepository.save(resetToken);
-        emailService.sendEmail(email, "Password Reset OTP", "Your password reset OTP is: " + otp+ "\nThis OTP expires in 5 minutes.");
-    }
+        String message = """
+        <html>
+        <body style="font-family: Arial, sans-serif;">
+            <h2>Password Reset</h2>
+            <p>Your password reset OTP is:</p>
+            <h1 style="font-size: 32px; color: #2563eb; letter-spacing: 6px;">
+                %s
+            </h1>
+            <p>This OTP expires in 5 minutes.</p>
+        </body>
+        </html>
+        """.formatted(otp);
+        emailService.sendEmail(email, "Password Reset OTP", message);    }
     @Transactional
     public boolean verifyOTP(String email, String otp) {
         Optional<User> optionalUser = userRepository.findByEmail(email);
