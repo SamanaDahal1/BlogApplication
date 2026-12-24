@@ -6,6 +6,7 @@ import com.example.BlogApplication.service.PasswordResetService;
 import com.example.BlogApplication.service.TokenBlacklistService;
 import com.example.BlogApplication.service.UserService;
 import io.jsonwebtoken.JwtException;
+import jakarta.mail.MessagingException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -66,7 +67,7 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiResponse.error("Log in again or attach valid credentials", 401));
     }
     @PostMapping("/forgot-password")
-    public ResponseEntity<ApiResponse<String>>forgotPassword(@RequestParam String email) {
+    public ResponseEntity<ApiResponse<String>>forgotPassword(@RequestParam String email) throws MessagingException {
         passwordResetService.requestPasswordReset(email);
         return ResponseEntity.ok(ApiResponse.success("If the email is registered, a password reset OTP has been sent.",200,null));
     }
