@@ -2,6 +2,7 @@ package com.example.BlogApplication.controller;
 
 import com.example.BlogApplication.dto.*;
 import com.example.BlogApplication.security.JwtService;
+import com.example.BlogApplication.service.PasswordResetService;
 import com.example.BlogApplication.service.TokenBlacklistService;
 import com.example.BlogApplication.service.UserService;
 import io.jsonwebtoken.JwtException;
@@ -26,6 +27,7 @@ public class AuthController {
     private final UserService userService;
     private final JwtService jwtService;
     private final TokenBlacklistService blacklistService;
+    private final PasswordResetService passwordResetService;
 
     @PostMapping(value = "/register",consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<RegisterResponse>> registerResponse (@Valid @RequestPart("request") RegisterRequest request, @RequestPart(value = "image",required = false) MultipartFile image){
@@ -62,5 +64,26 @@ public class AuthController {
             }
         }
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ApiResponse.error("Log in again or attach valid credentials", 401));
+    }
+    @PostMapping("/forgot-password")
+    public ResponseEntity<ApiResponse<String>>forgotPassword(@RequestParam String email) {
+        passwordResetService.requestPasswordReset(email);
+        return ResponseEntity.ok(ApiResponse.success("If the email is registered, a password reset OTP has been sent.",200,null));
+    }
+    @PostMapping("/verify-otp")
+    public ResponseEntity<ApiResponse<String>> verifyOTP(@RequestParam String email, @RequestParam String otp) {
+        boolean verified = passwordResetService.verifyOTP(email, otp);
+        if (!verified) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Invalid or expired OTP.",400,null));
+        }
+        return ResponseEntity.ok(ApiResponse.success("OTP verified successfully.",200,null));
+    }
+    @PostMapping("/reset-password")
+    public ResponseEntity<ApiResponse<String>> resetPassword(@RequestParam String email, @RequestParam String newPassword) {
+        boolean reset = passwordResetService.resetPassword(email, newPassword);
+        if (!reset) {
+            return ResponseEntity.badRequest().body(ApiResponse.error("Password reset failed. Verify your OTP first.",400,null));
+        }
+        return ResponseEntity.ok(ApiResponse.success("Password reset successfully.",200,null));
     }
 }
