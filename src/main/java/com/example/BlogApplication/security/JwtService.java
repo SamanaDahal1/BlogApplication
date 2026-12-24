@@ -39,6 +39,9 @@ public class JwtService {
         public String extractEmail(String secret){
             return Jwts.parser()
                     .verifyWith((SecretKey) getSignKey())
+                    .zip()
+                    .clear()
+                    .and()
                     .build()
                     .parseSignedClaims(secret)
                     .getPayload()
@@ -48,6 +51,9 @@ public class JwtService {
 
         Claims claims = Jwts.parser()
                 .verifyWith((SecretKey) getSignKey())
+                .zip()
+                .clear()
+                .and()
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
@@ -63,6 +69,9 @@ public class JwtService {
      public Date extractExpiration(String token){
             return Jwts.parser()
                     .verifyWith((SecretKey) getSignKey())
+                    .zip()
+                    .clear()
+                    .and()
                     .build()
                     .parseSignedClaims(token)
                     .getPayload()
