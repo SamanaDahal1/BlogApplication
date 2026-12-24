@@ -1,9 +1,11 @@
 package com.example.BlogApplication.service;
 
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
-import org.springdoc.core.customizers.DataRestDelegatingMethodParameterCustomizer;
-import org.springframework.mail.SimpleMailMessage;
+
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 
 import java.security.SecureRandom;
@@ -14,12 +16,13 @@ import java.time.LocalDateTime;
 public class EmailService {
     private final JavaMailSender mailSender;
 
-    public void sendEmail(String email,String subject,String message){
-        SimpleMailMessage simpleMailMessage= new SimpleMailMessage();
-        simpleMailMessage.setTo(email);
-        simpleMailMessage.setSubject(subject);
-        simpleMailMessage.setText(message);
-        mailSender.send(simpleMailMessage);
+    public void sendEmail(String email, String subject, String message) throws MessagingException {
+        MimeMessage mimeMessage = mailSender.createMimeMessage();
+        MimeMessageHelper helper = new MimeMessageHelper(mimeMessage, true, "UTF-8");
+        helper.setTo(email);
+        helper.setSubject(subject);
+        helper.setText(message, true);
+        mailSender.send(mimeMessage);
     }
     public  String generateOTP(){
         String allowedCharacters = "0123456789";
